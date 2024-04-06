@@ -1,0 +1,10 @@
+Mathematics_it is an education in numeric sciences, using a range of different approaches including algebra, calculus and basic arithmetic.
+Computer Science_Computer science is the study of computers and computing as well as their theoretical and practical applications. Computer science applies the principles of mathematics, engineering, and logic to a plethora of functions, including algorithm formulation, software and hardware development, and artificial intelligence.
+Law_The course provides a hands-on, experience-based exposure to civil pre-trial law and practice. Skill areas addressed include client interviewing, negotiation and dispute resolution, as well as the drafting of pleadings, motions, requests and other documents pertaining to discovery and other pre-trial matters.
+Medicine_Medical studies test out new medicines, types of surgery, or medical devices in groups of people. These studies help researchers learn whether new treatments are safe and if they work.
+Architecture_In its simplest sense, architecture is the design and construction of buildings, combining art, mathematics, science and logistics.
+Accounting_Accounting majors learn how to create, maintain and audit a detailed and accurate system that displays the finances of a business or organization.
+Physical Education_Physical education teaches students to think critically about movement and movement contexts, for example, considering an issue from different points of view, identifying what is influencing the issue, and explaining how the influences are affecting the issue.
+Psychology_A psychology major examines the science of human behavior and mental processes. This includes the study of the mind, the brain, and human and animal social interactions.
+Anthropology_Anthropology involves studying the similarities and differences between cultures and societies across the world and can help us understand issues in our own society, such as multiculturalism, religion and human rights.
+Art and Design_studies different visual media like painting, drawing, sculpture, and graphic design.
