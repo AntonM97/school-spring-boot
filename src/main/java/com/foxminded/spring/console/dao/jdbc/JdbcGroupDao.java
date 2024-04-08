@@ -1,10 +1,6 @@
 package com.foxminded.spring.console.dao.jdbc;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.sql.DataSource;
@@ -12,12 +8,14 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import com.foxminded.school.model.Group;
 import com.foxminded.spring.console.dao.GroupDao;
 
-@Repository
+@Repository("groupDao")
 public class JdbcGroupDao implements GroupDao {
 
     private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
@@ -46,7 +44,14 @@ public class JdbcGroupDao implements GroupDao {
 
     @Override
     public void create(Group group) {
-        jdbcTemplate.update(GROUP_INSERTION, group.getName());
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(GROUP_INSERTION, new String[] { "group_id" });
+            ps.setString(1, group.getName());
+            return ps;
+        }, keyHolder);
+
+        group.setId(keyHolder.getKey().intValue());
     }
 
     @Override

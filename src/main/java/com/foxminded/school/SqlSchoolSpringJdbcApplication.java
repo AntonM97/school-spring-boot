@@ -68,8 +68,8 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
         students.forEach(context.getBean("studentDao", StudentDao.class)::create);
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.forEach(context.getBean("courseDao", CourseDao.class)::create);
-
+        courses.forEach(context.getBean("courseDao", CourseDao.class)::create);//TODO return id
+        //TODO look how to do batch update
         List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
         groupsWithStudents.stream().forEach(g -> g.getStudents().stream().forEach(context.getBean("studentDao", StudentDao.class)::update));
 

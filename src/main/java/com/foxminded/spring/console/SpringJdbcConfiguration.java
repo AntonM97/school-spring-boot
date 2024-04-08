@@ -15,7 +15,7 @@ public class SpringJdbcConfiguration {
     @Bean("dataSource")
     public DataSource postgresDataSource() {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
-        dataSource.setUrl("jdbc:postgresql://localhost:5432/school_db");
+        dataSource.setUrl("jdbc:postgresql://localhost:5433/school_db");
         dataSource.setDriverClassName("org.postgresql.Driver");
         dataSource.setUsername("postgres");
         dataSource.setPassword("password");

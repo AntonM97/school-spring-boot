@@ -11,18 +11,9 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
-import java.io.FileInputStream;
-import java.io.InputStream;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Properties;
 
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.testcontainers.containers.PostgreSQLContainer;
 
@@ -60,7 +51,7 @@ class JdbcCourseDaoTest {
     }
 
     @Test
-    void create() {
+    void create_shouldAddCourseToDB() {
         // given
         Course course = new Course();
         course.setName("C");
@@ -68,6 +59,17 @@ class JdbcCourseDaoTest {
         courseDao.create(course);
         // then
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
+    }
+    
+    @Test
+    void create_shouldAddIdFromDbToCourse() {
+        //given
+        Course course = new Course();
+        course.setName("C");
+        //when
+        courseDao.create(course);
+        //then
+        assertEquals(1, course.getId());
     }
 
     @Test

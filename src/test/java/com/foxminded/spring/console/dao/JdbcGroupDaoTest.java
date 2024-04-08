@@ -60,6 +60,16 @@ class JdbcGroupDaoTest{
     }
     
     @Test
+    void create_shouldAddIdFromDb(){
+        //given
+        Group group = new Group("G");
+        //when
+        groupDao.create(group);
+        //then
+        assertEquals(1, group.getId());
+    }
+    
+    @Test
     void update() {
         //given
         insertGroup();

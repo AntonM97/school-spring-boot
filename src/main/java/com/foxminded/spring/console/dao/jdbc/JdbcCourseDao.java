@@ -1,20 +1,22 @@
 package com.foxminded.spring.console.dao.jdbc;
 
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.List;
 
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 
 import com.foxminded.school.model.Course;
 import com.foxminded.spring.console.dao.CourseDao;
 
-@Repository("couseDao")
+@Repository("courseDao")
 public class JdbcCourseDao implements CourseDao {
 
     public static final String FIND_BY_NAME = "select * from courses where course_name = ?";
@@ -54,7 +56,15 @@ public class JdbcCourseDao implements CourseDao {
 
     @Override
     public void create(Course course) {
-        jdbcTemplate.update(ADD_COURSE, course.getName(), course.getDescription());
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(ADD_COURSE, new String[] { "course_id" });
+            ps.setString(1, course.getName());
+            ps.setString(2, course.getDescription());
+            return ps;
+        }, keyHolder);
+
+        course.setId(keyHolder.getKey().intValue());
     }
 
     @Override

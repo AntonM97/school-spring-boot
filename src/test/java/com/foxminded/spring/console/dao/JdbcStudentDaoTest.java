@@ -63,6 +63,19 @@ class JdbcStudentDaoTest{
     }
     
     @Test
+    void create_shouldAddIdToStudent() {
+        //given
+        Student student = new Student();
+        student.setFirstName("A");
+        student.setLastName("B");
+        student.setGroupId(1);
+        //when
+        studentDao.create(student);
+        //then
+        assertEquals(1, student.getId());
+    }
+    
+    @Test
     void update_shouldChangeDataOfStudent() {
         //given
         insertStudent();
