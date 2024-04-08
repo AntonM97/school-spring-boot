@@ -55,7 +55,7 @@ class JdbcStudentDaoTest{
     @Test
     void create_shouldAddNewStudent() {
         //given
-        Student student = new Student(1, "A", "A", 1);
+        Student student = new Student(1, "A", "A");
         //when
         studentDao.create(student);
         //then
@@ -68,7 +68,6 @@ class JdbcStudentDaoTest{
         Student student = new Student();
         student.setFirstName("A");
         student.setLastName("B");
-        student.setGroupId(1);
         //when
         studentDao.create(student);
         //then

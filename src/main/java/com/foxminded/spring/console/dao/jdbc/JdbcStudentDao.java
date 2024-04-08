@@ -23,7 +23,7 @@ import com.foxminded.spring.console.dao.StudentDao;
 public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
-    private static final String STUDENT_INSERTION = "INSERT INTO students (first_name, last_name, group_id) VALUES (?, ?, ?)";
+    private static final String STUDENT_INSERTION = "INSERT INTO students (first_name, last_name) VALUES (?, ?)";
     private static final String STUDENT_UPDATE = "UPDATE students SET group_id=?, first_name=?, last_name=?   WHERE student_id=?";
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
 
@@ -59,7 +59,6 @@ public class JdbcStudentDao implements StudentDao {
             PreparedStatement ps = connection.prepareStatement(STUDENT_INSERTION, new String[] { "student_id" });
             ps.setString(1, student.getFirstName());
             ps.setString(2, student.getLastName());
-            ps.setInt(3, student.getGroupId());
             return ps;
         }, keyHolder);
 

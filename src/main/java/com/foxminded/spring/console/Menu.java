@@ -142,7 +142,7 @@ public class Menu {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
     }
-
+//TODO fix add student to course
     public void addStudentCourse(CourseDao courseDao, Scanner scanner, StudentDao studentDao) throws SQLException {
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
@@ -150,7 +150,7 @@ public class Menu {
 
         if (student != null) {
             List<Course> frequentedAlready = courseDao.getStudentCourses(studentId);
-            System.out.println("Already frequented:"
+            System.out.println(student.getFirstName() + " "+ student.getLastName()+" frequented:"
                     + frequentedAlready.stream().map(c -> c.getId() + c.getName() + " ").collect(Collectors.joining()));
             System.out.println("You can insert one of these:");
             List<Course> allCourses = courseDao.getAll();
