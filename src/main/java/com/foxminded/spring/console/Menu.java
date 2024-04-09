@@ -28,8 +28,8 @@ public class Menu {
     @Autowired private CourseDao courseDao;
     private Scanner scanner;
     
-    public Menu() {
-        
+    
+    public Menu() { 
     }
 
     public Menu(Scanner scanner) {

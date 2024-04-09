@@ -28,22 +28,20 @@ import ch.qos.logback.classic.Logger;
 
 @SpringBootApplication
 public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
-    
-    private static org.slf4j.Logger LOG = LoggerFactory
-            .getLogger(SqlSchoolSpringJdbcApplication.class);
-    
-	public static void main(String[] args)  {
-	    LOG.info("STARTING THE APPLICATION");
-		SpringApplication.run(SqlSchoolSpringJdbcApplication.class, args);
-		LOG.info("APPLICATION FINISHED");
-	}
+
+    private static org.slf4j.Logger LOG = LoggerFactory.getLogger(SqlSchoolSpringJdbcApplication.class);
+
+    public static void main(String[] args) {
+        LOG.info("STARTING THE APPLICATION");
+        SpringApplication.run(SqlSchoolSpringJdbcApplication.class, args);
+        LOG.info("APPLICATION FINISHED");
+    }
 
     @Override
     public void run(String... args) throws Exception {
-        System.out.println("EHEHEHEHEH!!");
         ApplicationContext ctx = new AnnotationConfigApplicationContext(SpringJdbcConfiguration.class);
         ResourceFileReader reader = new ResourceFileReader();
-        
+
         JdbcTemplate jdbcTemplate = new JdbcTemplate(ctx.getBean("dataSource", DataSource.class));
         jdbcTemplate.execute(reader.readToString("schema.sql"));
         generateRandomData(reader, ctx);
@@ -52,8 +50,7 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
         menu.setScanner(scanner);
         menu.start();
     }
-	
-    
+
     public static void generateRandomData(ResourceFileReader reader, ApplicationContext context) {
         RandomGenerator randomGenerator = new RandomGenerator();
         List<Group> groups = randomGenerator.generateGroups(10);
@@ -64,14 +61,16 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
         students.forEach(context.getBean("studentDao", StudentDao.class)::create);
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.forEach(context.getBean("courseDao", CourseDao.class)::create);//TODO return id
-        //TODO look how to do batch update
+        courses.forEach(context.getBean("courseDao", CourseDao.class)::create);
+        // TODO look how to do batch update
         List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
-        groupsWithStudents.stream().forEach(g -> g.getStudents().stream().forEach(context.getBean("studentDao", StudentDao.class)::update));
+        groupsWithStudents.stream().forEach(
+                g -> g.getStudents().stream().forEach(context.getBean("studentDao", StudentDao.class)::update));
 
-        List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(context.getBean("studentDao", StudentDao.class).getAll(), courses, 3);
-        studentsWithCourses
-                .forEach(s -> s.getCourses().stream().forEach(c -> context.getBean("courseDao", CourseDao.class).addStudentCourses(s.getId(), c.getId())));
+        List<Student> studentsWithCourses = randomGenerator
+                .addCoursesToStudents(context.getBean("studentDao", StudentDao.class).getAll(), courses, 3);
+        studentsWithCourses.forEach(s -> s.getCourses().stream()
+                .forEach(c -> context.getBean("courseDao", CourseDao.class).addStudentCourses(s.getId(), c.getId())));
     }
 
 }
