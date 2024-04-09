@@ -1,7 +1,6 @@
 package com.foxminded.spring.console.dao.jdbc;
 
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.util.List;
 
 import javax.sql.DataSource;

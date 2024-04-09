@@ -2,17 +2,9 @@ package com.foxminded.spring.console.dao;
 
 import static org.junit.Assert.assertEquals;
 
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Properties;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,11 +27,6 @@ class JdbcStudentDaoTest{
     private JdbcStudentDao studentDao;
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
-    @BeforeEach
-    void setUp() {
-        //TODO @Sql({"/drop_schema.sql", "/schema.sql"})
-    }
     
     @Test
     void getAll_shouldReturnListOfStudents() {

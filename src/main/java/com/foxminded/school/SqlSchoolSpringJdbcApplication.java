@@ -1,6 +1,5 @@
 package com.foxminded.school;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -24,9 +23,6 @@ import com.foxminded.spring.console.SpringJdbcConfiguration;
 import com.foxminded.spring.console.dao.CourseDao;
 import com.foxminded.spring.console.dao.GroupDao;
 import com.foxminded.spring.console.dao.StudentDao;
-import com.foxminded.spring.console.dao.jdbc.JdbcCourseDao;
-import com.foxminded.spring.console.dao.jdbc.JdbcGroupDao;
-import com.foxminded.spring.console.dao.jdbc.JdbcStudentDao;
 
 import ch.qos.logback.classic.Logger;
 
