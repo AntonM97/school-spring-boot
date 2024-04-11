@@ -1,4 +1,4 @@
-package com.foxminded.spring.console.dao;
+package com.foxminded.spring.console.dao.jdbc;
 
 import static org.junit.Assert.assertEquals;
 
