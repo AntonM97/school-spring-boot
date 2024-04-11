@@ -19,19 +19,16 @@ import com.foxminded.school.model.Group;
 import com.foxminded.spring.console.SpringJdbcConfiguration;
 import com.foxminded.spring.console.dao.jdbc.JdbcGroupDao;
 
-@Sql({"/drop_schema.sql", "/schema.sql"})
+@Sql({ "/drop_schema.sql", "/schema.sql" })
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = SpringJdbcConfiguration.class)
-class JdbcGroupDaoTest{
- 
-    @Autowired private JdbcTemplate jdbcTemplate;
-    @Autowired private JdbcGroupDao groupDao;
+class JdbcGroupDaoTest extends TestcontainerTest {
 
-    @BeforeEach
-    public void setUp() {
-        
-    }
-    
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private JdbcGroupDao groupDao;
+
     @Test
     void getAll_shouldReturnListOfAllGroups() {
         // given
@@ -42,38 +39,38 @@ class JdbcGroupDaoTest{
         // then
         assertEquals(groupsExpected, groupsActual);
     }
-    
+
     @Test
     void create() {
-        //given
+        // given
         Group group = new Group("G");
-        //when
+        // when
         groupDao.create(group);
-        //then
+        // then
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
     }
-    
+
     @Test
-    void create_shouldAddIdFromDb(){
-        //given
+    void create_shouldAddIdFromDb() {
+        // given
         Group group = new Group("G");
-        //when
+        // when
         groupDao.create(group);
-        //then
+        // then
         assertEquals(1, group.getId());
     }
-    
+
     @Test
     void update() {
-        //given
+        // given
         insertGroup();
         Group group = new Group(1, "C");
-        //when
+        // when
         groupDao.update(group);
-        //then
+        // then
         assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "groups", "group_id=1 AND group_name='C'"));
     }
-    
+
     @Test
     void delete_shouldRemoveGroupById() {
         // given
@@ -88,5 +85,5 @@ class JdbcGroupDaoTest{
     void insertGroup() {
         jdbcTemplate.execute("INSERT INTO groups (group_name) VALUES ('G')");
     }
-    
+
 }

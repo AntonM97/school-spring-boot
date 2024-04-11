@@ -3,7 +3,6 @@ package com.foxminded.spring.console.dao.jdbc;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,45 +10,26 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
 import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.foxminded.school.model.Course;
 import com.foxminded.spring.console.SpringJdbcConfiguration;
-import com.foxminded.spring.console.dao.jdbc.JdbcCourseDao;
 
 @Sql({ "/drop_schema.sql", "/schema.sql" })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ContextConfiguration(classes = SpringJdbcConfiguration.class)
-class JdbcCourseDaoTest {
-
-    private static PostgreSQLContainer<?> container = new PostgreSQLContainer<>("postgres:alpine3.19").withReuse(true);
-    
-    @DynamicPropertySource
-    public static void overrideProps(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", container::getJdbcUrl);
-        registry.add("spring.datasource.username", container::getUsername);
-        registry.add("spring.datasource.password", container::getPassword);
-    }
+class JdbcCourseDaoTest extends TestcontainerTest{
     
     @Autowired
     JdbcCourseDao courseDao;
     @Autowired
     JdbcTemplate jdbcTemplate;
-
-    @BeforeAll
-    public static void setUp() {
-        container.start();
-    }
 
     @Test
     void getAll() {
