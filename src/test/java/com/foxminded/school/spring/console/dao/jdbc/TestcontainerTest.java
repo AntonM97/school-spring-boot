@@ -1,4 +1,4 @@
-package com.foxminded.spring.console.dao.jdbc;
+package com.foxminded.school.spring.console.dao.jdbc;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.test.context.DynamicPropertyRegistry;
