@@ -1,4 +1,4 @@
-package com.foxminded.school;
+package com.foxminded.school.spring.console;
 
 import java.util.List;
 import java.util.Scanner;
@@ -16,13 +16,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
-import com.foxminded.spring.console.Menu;
-import com.foxminded.spring.console.RandomGenerator;
-import com.foxminded.spring.console.ResourceFileReader;
-import com.foxminded.spring.console.SpringJdbcConfiguration;
-import com.foxminded.spring.console.dao.CourseDao;
-import com.foxminded.spring.console.dao.GroupDao;
-import com.foxminded.spring.console.dao.StudentDao;
+import com.foxminded.school.spring.console.dao.CourseDao;
+import com.foxminded.school.spring.console.dao.GroupDao;
+import com.foxminded.school.spring.console.dao.StudentDao;
 
 import ch.qos.logback.classic.Logger;
 

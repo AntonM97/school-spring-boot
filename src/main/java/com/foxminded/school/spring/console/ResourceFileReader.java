@@ -1,4 +1,4 @@
-package com.foxminded.spring.console;
+package com.foxminded.school.spring.console;
 
 import java.io.BufferedReader;
 import java.io.InputStream;

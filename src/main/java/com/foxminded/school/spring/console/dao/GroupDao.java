@@ -1,4 +1,4 @@
-package com.foxminded.spring.console.dao;
+package com.foxminded.school.spring.console.dao;
 
 import com.foxminded.school.model.Group;
 

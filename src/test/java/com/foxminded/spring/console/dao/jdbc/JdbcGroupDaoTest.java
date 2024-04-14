@@ -16,8 +16,8 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
 import com.foxminded.school.model.Group;
-import com.foxminded.spring.console.SpringJdbcConfiguration;
-import com.foxminded.spring.console.dao.jdbc.JdbcGroupDao;
+import com.foxminded.school.spring.console.SpringJdbcConfiguration;
+import com.foxminded.school.spring.console.dao.jdbc.JdbcGroupDao;
 
 @Sql({ "/drop_schema.sql", "/schema.sql" })
 @ExtendWith(SpringExtension.class)
