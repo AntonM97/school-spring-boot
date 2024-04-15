@@ -6,6 +6,7 @@ import java.util.Scanner;
 import javax.sql.DataSource;
 
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -26,7 +27,11 @@ import ch.qos.logback.classic.Logger;
 public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
 
     private static org.slf4j.Logger LOG = LoggerFactory.getLogger(SqlSchoolSpringJdbcApplication.class);
-
+    
+    @Autowired
+    private ApplicationContext context;
+    
+    
     public static void main(String[] args) {
         LOG.info("STARTING THE APPLICATION");
         SpringApplication.run(SqlSchoolSpringJdbcApplication.class, args);
@@ -35,14 +40,10 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        ApplicationContext ctx = new AnnotationConfigApplicationContext(SpringJdbcConfiguration.class);
         ResourceFileReader reader = new ResourceFileReader();
-
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(ctx.getBean("dataSource", DataSource.class));
-        jdbcTemplate.execute(reader.readToString("schema.sql"));
-        generateRandomData(reader, ctx);
+        generateRandomData(reader, context);
         Scanner scanner = new Scanner(System.in);
-        Menu menu = ctx.getBean("menu", Menu.class);
+        Menu menu = context.getBean("menu", Menu.class);
         menu.setScanner(scanner);
         menu.start();
     }
@@ -58,7 +59,7 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.forEach(context.getBean("courseDao", CourseDao.class)::create);
-        // TODO look how to do batch update
+        
         List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
         groupsWithStudents.stream().forEach(
                 g -> g.getStudents().stream().forEach(context.getBean("studentDao", StudentDao.class)::update));
