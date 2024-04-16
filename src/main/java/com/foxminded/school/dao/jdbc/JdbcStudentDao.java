@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console.dao.jdbc;
+package com.foxminded.school.dao.jdbc;
 
 import java.sql.PreparedStatement;
 import java.util.List;
@@ -9,8 +9,8 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Student;
-import com.foxminded.school.spring.console.dao.StudentDao;
 
 @Repository
 public class JdbcStudentDao implements StudentDao {

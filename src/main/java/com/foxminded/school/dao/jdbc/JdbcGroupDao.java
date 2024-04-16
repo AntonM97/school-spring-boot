@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console.dao.jdbc;
+package com.foxminded.school.dao.jdbc;
 
 import java.sql.PreparedStatement;
 import java.util.List;
@@ -12,8 +12,8 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
-import com.foxminded.school.spring.console.dao.GroupDao;
 
 @Repository
 public class JdbcGroupDao implements GroupDao {

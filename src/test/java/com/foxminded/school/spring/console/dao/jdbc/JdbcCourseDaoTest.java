@@ -18,9 +18,9 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import com.foxminded.school.SpringJdbcConfiguration;
+import com.foxminded.school.dao.jdbc.JdbcCourseDao;
 import com.foxminded.school.model.Course;
-import com.foxminded.school.spring.console.SpringJdbcConfiguration;
-import com.foxminded.school.spring.console.dao.jdbc.JdbcCourseDao;
 
 @Sql({ "/drop_schema.sql", "/schema.sql" })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)

@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console;
+package com.foxminded.school;
 
 import javax.sql.DataSource;
 

@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console;
+package com.foxminded.school;
 
 import java.sql.SQLException;
 import java.util.Comparator;
@@ -9,12 +9,12 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.foxminded.school.dao.CourseDao;
+import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
-import com.foxminded.school.spring.console.dao.CourseDao;
-import com.foxminded.school.spring.console.dao.GroupDao;
-import com.foxminded.school.spring.console.dao.StudentDao;
 
 @Component
 public class Menu {

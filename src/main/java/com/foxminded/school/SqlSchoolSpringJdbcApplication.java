@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console;
+package com.foxminded.school;
 
 import java.util.List;
 import java.util.Scanner;
@@ -14,12 +14,12 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import com.foxminded.school.dao.CourseDao;
+import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
-import com.foxminded.school.spring.console.dao.CourseDao;
-import com.foxminded.school.spring.console.dao.GroupDao;
-import com.foxminded.school.spring.console.dao.StudentDao;
 
 import ch.qos.logback.classic.Logger;
 

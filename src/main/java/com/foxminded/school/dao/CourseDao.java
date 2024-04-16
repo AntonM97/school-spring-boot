@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console.dao;
+package com.foxminded.school.dao;
 
 import java.util.List;
 
