@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import com.foxminded.school.SpringJdbcConfiguration;
@@ -25,12 +26,16 @@ import com.foxminded.school.model.Course;
 @Sql({ "/drop_schema.sql", "/schema.sql" })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ContextConfiguration(classes = SpringJdbcConfiguration.class)
-class JdbcCourseDaoTest extends TestcontainerTest{
-    
+class JdbcCourseDaoTest extends TestcontainerTest {
+
     @Autowired
-    JdbcCourseDao courseDao;
-    @Autowired
-    JdbcTemplate jdbcTemplate;
+    private JdbcTemplate jdbcTemplate;
+    private JdbcCourseDao courseDao;
+
+    @BeforeEach
+    void initialize() {
+        courseDao = new JdbcCourseDao(jdbcTemplate);
+    }
 
     @Test
     void getAll() {
@@ -53,15 +58,15 @@ class JdbcCourseDaoTest extends TestcontainerTest{
         // then
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
     }
-    
+
     @Test
     void create_shouldAddIdFromDbToCourse() {
-        //given
+        // given
         Course course = new Course();
         course.setName("C");
-        //when
+        // when
         courseDao.create(course);
-        //then
+        // then
         assertEquals(1, course.getId());
     }
 
@@ -88,39 +93,16 @@ class JdbcCourseDaoTest extends TestcontainerTest{
     }
 
     @Test
-    void getStudentCourses() {
+    void getByStudentId() {
         // given
         insertCourse();
         insertStudent();
         insertStudentCourses();
         List<Course> expected = Arrays.asList(new Course(1, "C"));
         // when
-        List<Course> actual = courseDao.getStudentCourses(1);
+        List<Course> actual = courseDao.getByStudentId(1);
         // then
         assertEquals(expected, actual);
-    }
-
-    @Test
-    void addStudentCourses() {
-        // given
-        insertCourse();
-        insertStudent();
-        // when
-        courseDao.addStudentCourses(1, 1);
-        // then
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
-    }
-
-    @Test
-    void removeStudentFromCourse() {
-        // given
-        insertCourse();
-        insertStudent();
-        insertStudentCourses();
-        // when
-        courseDao.removeStudentFromCourse(1, 1);
-        // then
-        assertEquals(0, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
     }
 
     private void insertCourse() {

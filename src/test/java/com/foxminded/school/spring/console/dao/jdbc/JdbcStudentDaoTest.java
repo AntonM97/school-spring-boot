@@ -1,10 +1,11 @@
 package com.foxminded.school.spring.console.dao.jdbc;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +25,13 @@ import com.foxminded.school.model.Student;
 class JdbcStudentDaoTest extends TestcontainerTest {
 
     @Autowired
-    private JdbcStudentDao studentDao;
-    @Autowired
     private JdbcTemplate jdbcTemplate;
+    private JdbcStudentDao studentDao;
+
+    @BeforeEach
+    void initialize() {
+        studentDao = new JdbcStudentDao(jdbcTemplate);
+    }
 
     @Test
     void getAll_shouldReturnListOfStudents() {
@@ -82,6 +87,37 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         studentDao.delete(student);
         // then
         assertEquals(0, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+    }
+
+    @Test
+    void addStudentCourses() {
+        // given
+        insertCourse();
+        insertStudent();
+        // when
+        studentDao.addStudentCourses(1, 1);
+        // then
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
+    }
+
+    @Test
+    void removeStudentFromCourse() {
+        // given
+        insertCourse();
+        insertStudent();
+        insertStudentCourses();
+        // when
+        studentDao.removeStudentFromCourse(1, 1);
+        // then
+        assertEquals(0, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
+    }
+
+    private void insertCourse() {
+        jdbcTemplate.execute("INSERT INTO courses (course_name) VALUES ('C')");
+    }
+
+    private void insertStudentCourses() {
+        jdbcTemplate.execute("INSERT INTO students_courses (course_id, student_id) VALUES (1, 1)");
     }
 
     void insertStudent() {

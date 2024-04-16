@@ -3,9 +3,6 @@ package com.foxminded.school.dao.jdbc;
 import java.sql.PreparedStatement;
 import java.util.List;
 
-import javax.sql.DataSource;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -23,11 +20,9 @@ public class JdbcCourseDao implements CourseDao {
     private static final String ADD_COURSE = "INSERT INTO courses (course_name, course_description) VALUES (?, ?)";
     private static final String COURSE_UPDATE = "UPDATE courses SET course_name=?, course_description=? WHERE course_id=?";
     private static final String COURSE_DELETE_BY_ID = "DELETE FROM courses WHERE course_id=?";
-    private static final String INSERT_STUDENTS_COURSES = "INSERT INTO students_courses (student_id, course_id) VALUES (?, ?)";
     private static final String QUERY_COURSES_OF_STUDENT = "SELECT courses.course_id, courses.course_name, courses.course_description "
             + "FROM  courses, students_courses " + "WHERE courses.course_id = students_courses.course_id "
             + "AND students_courses.student_id = ?";
-    private static final String REMOVE_STUDENT_FROM_COURSE = "DELETE FROM students_courses WHERE student_id = ? AND course_id = ?";
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -72,17 +67,7 @@ public class JdbcCourseDao implements CourseDao {
     }
 
     @Override
-    public void addStudentCourses(int studentId, int courseId) {
-        jdbcTemplate.update(INSERT_STUDENTS_COURSES, studentId, courseId);
-    }
-
-    @Override
-    public void removeStudentFromCourse(int studentId, int courseId) {
-        jdbcTemplate.update(REMOVE_STUDENT_FROM_COURSE, studentId, courseId);
-    }
-
-    @Override
-    public List<Course> getStudentCourses(int studentId) {
+    public List<Course> getByStudentId(int studentId) {
         return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
     }
 }

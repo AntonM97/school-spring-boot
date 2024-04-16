@@ -26,8 +26,12 @@ class JdbcGroupDaoTest extends TestcontainerTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
-    @Autowired
     private JdbcGroupDao groupDao;
+
+    @BeforeEach
+    void initialize() {
+        groupDao = new JdbcGroupDao(jdbcTemplate);
+    }
 
     @Test
     void getAll_shouldReturnListOfAllGroups() {

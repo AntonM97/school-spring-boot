@@ -27,11 +27,10 @@ import ch.qos.logback.classic.Logger;
 public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
 
     private static org.slf4j.Logger LOG = LoggerFactory.getLogger(SqlSchoolSpringJdbcApplication.class);
-    
+
     @Autowired
     private ApplicationContext context;
-    
-    
+
     public static void main(String[] args) {
         LOG.info("STARTING THE APPLICATION");
         SpringApplication.run(SqlSchoolSpringJdbcApplication.class, args);
@@ -59,15 +58,15 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.forEach(context.getBean(CourseDao.class)::create);
-        
+
         List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
-        groupsWithStudents.stream().forEach(
-                g -> g.getStudents().stream().forEach(context.getBean(StudentDao.class)::update));
+        groupsWithStudents.stream()
+                .forEach(g -> g.getStudents().stream().forEach(context.getBean(StudentDao.class)::update));
 
         List<Student> studentsWithCourses = randomGenerator
                 .addCoursesToStudents(context.getBean(StudentDao.class).getAll(), courses, 3);
         studentsWithCourses.forEach(s -> s.getCourses().stream()
-                .forEach(c -> context.getBean(CourseDao.class).addStudentCourses(s.getId(), c.getId())));
+                .forEach(c -> context.getBean(StudentDao.class).addStudentCourses(s.getId(), c.getId())));
     }
 
 }
