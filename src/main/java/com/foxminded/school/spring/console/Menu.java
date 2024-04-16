@@ -16,7 +16,7 @@ import com.foxminded.school.spring.console.dao.CourseDao;
 import com.foxminded.school.spring.console.dao.GroupDao;
 import com.foxminded.school.spring.console.dao.StudentDao;
 
-@Component("menu")
+@Component
 public class Menu {
 
     private static final String NEW_LINE = System.lineSeparator();

@@ -14,7 +14,7 @@ import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
-@Component("randomDataGenerator")
+@Component
 public class RandomGenerator {
 
     private static final String FORMATTING_PATTERN = "%s%s-%02d";

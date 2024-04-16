@@ -51,23 +51,23 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
     public static void generateRandomData(ResourceFileReader reader, ApplicationContext context) {
         RandomGenerator randomGenerator = new RandomGenerator();
         List<Group> groups = randomGenerator.generateGroups(10);
-        groups.forEach(context.getBean("groupDao", GroupDao.class)::create);
+        groups.forEach(context.getBean(GroupDao.class)::create);
 
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), 200);
-        students.forEach(context.getBean("studentDao", StudentDao.class)::create);
+        students.forEach(context.getBean(StudentDao.class)::create);
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.forEach(context.getBean("courseDao", CourseDao.class)::create);
+        courses.forEach(context.getBean(CourseDao.class)::create);
         
         List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
         groupsWithStudents.stream().forEach(
-                g -> g.getStudents().stream().forEach(context.getBean("studentDao", StudentDao.class)::update));
+                g -> g.getStudents().stream().forEach(context.getBean(StudentDao.class)::update));
 
         List<Student> studentsWithCourses = randomGenerator
-                .addCoursesToStudents(context.getBean("studentDao", StudentDao.class).getAll(), courses, 3);
+                .addCoursesToStudents(context.getBean(StudentDao.class).getAll(), courses, 3);
         studentsWithCourses.forEach(s -> s.getCourses().stream()
-                .forEach(c -> context.getBean("courseDao", CourseDao.class).addStudentCourses(s.getId(), c.getId())));
+                .forEach(c -> context.getBean(CourseDao.class).addStudentCourses(s.getId(), c.getId())));
     }
 
 }

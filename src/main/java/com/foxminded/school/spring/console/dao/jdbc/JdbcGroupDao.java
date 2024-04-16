@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.spring.console.dao.GroupDao;
 
-@Repository("groupDao")
+@Repository
 public class JdbcGroupDao implements GroupDao {
 
     private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
@@ -25,9 +25,8 @@ public class JdbcGroupDao implements GroupDao {
 
     private JdbcTemplate jdbcTemplate;
 
-    @Autowired
-    public JdbcGroupDao(DataSource dataSource) {
-        this.jdbcTemplate = new JdbcTemplate(dataSource);
+    public JdbcGroupDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     public RowMapper<Group> groupRowMapper = (rs, rowNum) -> {

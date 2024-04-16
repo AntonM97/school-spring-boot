@@ -3,9 +3,6 @@ package com.foxminded.school.spring.console.dao.jdbc;
 import java.sql.PreparedStatement;
 import java.util.List;
 
-import javax.sql.DataSource;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -15,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import com.foxminded.school.model.Student;
 import com.foxminded.school.spring.console.dao.StudentDao;
 
-@Repository("studentDao")
+@Repository
 public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
@@ -24,11 +21,6 @@ public class JdbcStudentDao implements StudentDao {
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
 
     private JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    public JdbcStudentDao(DataSource dataSource) {
-        this.jdbcTemplate = new JdbcTemplate(dataSource);
-    }
 
     public JdbcStudentDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;

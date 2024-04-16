@@ -15,7 +15,7 @@ import org.springframework.jdbc.support.KeyHolder;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.spring.console.dao.CourseDao;
 
-@Repository("courseDao")
+@Repository
 public class JdbcCourseDao implements CourseDao {
 
     public static final String FIND_BY_NAME = "select * from courses where course_name = ?";
@@ -30,11 +30,6 @@ public class JdbcCourseDao implements CourseDao {
     private static final String REMOVE_STUDENT_FROM_COURSE = "DELETE FROM students_courses WHERE student_id = ? AND course_id = ?";
 
     private final JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    public JdbcCourseDao(DataSource dataSource) {
-        this.jdbcTemplate = new JdbcTemplate(dataSource);
-    }
 
     public JdbcCourseDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
