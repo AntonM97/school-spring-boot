@@ -12,7 +12,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 @ComponentScan("com.foxminded.school.spring.console")
 public class SpringJdbcConfiguration {
 
-    @Bean("dataSource")
+    @Bean
     public DataSource postgresDataSource() {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
         dataSource.setUrl("jdbc:postgresql://localhost:5433/school_db");
@@ -23,8 +23,8 @@ public class SpringJdbcConfiguration {
         return dataSource;
     }
     
-    @Bean("jdbcTemplate")
-    public JdbcTemplate getJdbcTemplate() {
-        return new JdbcTemplate(postgresDataSource());
+    @Bean
+    public JdbcTemplate getJdbcTemplate(DataSource dataSource) {
+        return new JdbcTemplate(dataSource);
     }
 }
