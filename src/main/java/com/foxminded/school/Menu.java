@@ -28,13 +28,10 @@ public class Menu {
     private CourseDao courseDao;
     private Scanner scanner;
 
-    public Menu(GroupDao groupDao, StudentDao studentDao, CourseDao courseDao) {
+    public Menu(GroupDao groupDao, StudentDao studentDao, CourseDao courseDao, Scanner scanner) {
         this.groupDao=groupDao;
         this.studentDao = studentDao;
         this.courseDao = courseDao;
-    }
-
-    public Menu(Scanner scanner) {
         this.scanner = scanner;
     }
 

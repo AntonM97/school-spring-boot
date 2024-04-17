@@ -1,61 +1,12 @@
 package com.foxminded.school;
 
-import java.util.List;
-import java.util.Scanner;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.ApplicationContext;
-
-import com.foxminded.school.dao.CourseDao;
-import com.foxminded.school.dao.GroupDao;
-import com.foxminded.school.dao.StudentDao;
-import com.foxminded.school.model.Course;
-import com.foxminded.school.model.Group;
-import com.foxminded.school.model.Student;
 
 @SpringBootApplication
-public class Main implements CommandLineRunner {
-
-    @Autowired
-    private ApplicationContext context;
+public class Main {
 
     public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
     }
-
-    @Override
-    public void run(String... args) throws Exception {
-        ResourceFileReader reader = new ResourceFileReader();
-        generateRandomData(reader, context);
-        Scanner scanner = new Scanner(System.in);
-        Menu menu = context.getBean("menu", Menu.class);
-        menu.setScanner(scanner);
-        menu.start();
-    }
-
-    public static void generateRandomData(ResourceFileReader reader, ApplicationContext context) {
-        RandomGenerator randomGenerator = new RandomGenerator();
-        List<Group> groups = randomGenerator.generateGroups(10);
-        groups.forEach(context.getBean(GroupDao.class)::create);
-
-        List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
-                reader.readToList("second_names.txt"), 200);
-        students.forEach(context.getBean(StudentDao.class)::create);
-
-        List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.forEach(context.getBean(CourseDao.class)::create);
-
-        List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
-        groupsWithStudents.stream()
-                .forEach(g -> g.getStudents().stream().forEach(context.getBean(StudentDao.class)::update));
-
-        List<Student> studentsWithCourses = randomGenerator
-                .addCoursesToStudents(context.getBean(StudentDao.class).getAll(), courses, 3);
-        studentsWithCourses.forEach(s -> s.getCourses().stream()
-                .forEach(c -> context.getBean(StudentDao.class).addStudentCourses(s.getId(), c.getId())));
-    }
-
 }
