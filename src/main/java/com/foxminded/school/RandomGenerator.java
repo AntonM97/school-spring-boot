@@ -20,7 +20,7 @@ public class RandomGenerator {
     private static final String FORMATTING_PATTERN = "%s%s-%02d";
 
     private static Random random = new Random();
-    
+
     public List<Group> generateGroups(int quantity) {
         return Stream.generate(() -> new Group(generateGroupName())).limit(quantity).collect(Collectors.toList());
     }

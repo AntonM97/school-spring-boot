@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.foxminded.school.dao.CourseDao;
@@ -29,7 +28,7 @@ public class Menu {
     private Scanner scanner;
 
     public Menu(GroupDao groupDao, StudentDao studentDao, CourseDao courseDao, Scanner scanner) {
-        this.groupDao=groupDao;
+        this.groupDao = groupDao;
         this.studentDao = studentDao;
         this.courseDao = courseDao;
         this.scanner = scanner;
