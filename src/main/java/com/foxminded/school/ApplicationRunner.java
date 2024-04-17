@@ -1,7 +1,6 @@
 package com.foxminded.school;
 
 import java.util.List;
-import java.util.Scanner;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -42,14 +41,12 @@ public class ApplicationRunner implements CommandLineRunner {
 
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), 200);
-        students.forEach(s-> studentDao.create(s));
+        List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
+        groupsWithStudents.stream()
+        .forEach(g -> g.getStudents().stream().forEach(s-> studentDao.create(s)));
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.forEach(c-> courseDao.create(c));
-
-        List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
-        groupsWithStudents.stream()
-                .forEach(g -> g.getStudents().stream().forEach(s-> studentDao.update(s)));
 
         List<Student> studentsWithCourses = randomGenerator
                 .addCoursesToStudents(studentDao.getAll(), courses, 3);
