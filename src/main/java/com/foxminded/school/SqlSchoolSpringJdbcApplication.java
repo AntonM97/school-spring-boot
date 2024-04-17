@@ -3,16 +3,11 @@ package com.foxminded.school;
 import java.util.List;
 import java.util.Scanner;
 
-import javax.sql.DataSource;
-
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.GroupDao;
@@ -21,12 +16,8 @@ import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
-import ch.qos.logback.classic.Logger;
-
 @SpringBootApplication
 public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
-
-    private static org.slf4j.Logger LOG = LoggerFactory.getLogger(SqlSchoolSpringJdbcApplication.class);
 
     @Autowired
     private ApplicationContext context;
