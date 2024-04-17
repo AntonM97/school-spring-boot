@@ -23,15 +23,15 @@ public class Menu {
     private static final String NO_STUDENT_PATTERN = "Student with id \"%d\" doesn't exist.";
     private static final String NO_COURSE_PATTERN = "Course with id \"%d\" doesn't exist.";
 
-    @Autowired
     private GroupDao groupDao;
-    @Autowired
     private StudentDao studentDao;
-    @Autowired
     private CourseDao courseDao;
     private Scanner scanner;
 
-    public Menu() {
+    public Menu(GroupDao groupDao, StudentDao studentDao, CourseDao courseDao) {
+        this.groupDao=groupDao;
+        this.studentDao = studentDao;
+        this.courseDao = courseDao;
     }
 
     public Menu(Scanner scanner) {
@@ -48,17 +48,17 @@ public class Menu {
         String input = scanner.nextLine();
         while (!input.equals("exit")) {
             if (input.contains("a")) {
-                getSmallestGroups(groupDao, studentDao, scanner);
+                getSmallestGroups();
             } else if (input.contains("b")) {
-                getStudentsWithCourse(courseDao, studentDao, scanner);
+                getStudentsWithCourse();
             } else if (input.contains("c")) {
-                addStudent(studentDao, scanner);
+                addStudent();
             } else if (input.contains("d")) {
-                deleteStudentById(studentDao, scanner);
+                deleteStudentById();
             } else if (input.contains("e")) {
-                addStudentCourse(courseDao, scanner, studentDao);
+                addStudentCourse();
             } else if (input.contains("f")) {
-                deleteStudentCourse(studentDao, courseDao, scanner);
+                deleteStudentCourse();
             } else {
                 System.out.println("Input is not correct:\"" + input + "\"");
             }
@@ -67,7 +67,7 @@ public class Menu {
         }
     }
 
-    public void getSmallestGroups(GroupDao groupDao, StudentDao studentDao, Scanner scanner) {
+    public void getSmallestGroups() {
         List<Group> groups = groupDao.getAll();
         List<Student> students = studentDao.getAll();
 
@@ -88,7 +88,7 @@ public class Menu {
                 .forEach(System.out::println);
     }
 
-    public void getStudentsWithCourse(CourseDao courseDao, StudentDao studentDao, Scanner scanner) throws SQLException {
+    public void getStudentsWithCourse() throws SQLException {
         String formatting = "%d %s";
         List<Course> allCourses = courseDao.getAll();
         allCourses.stream().sorted(Comparator.comparing(Course::getId))
@@ -110,7 +110,7 @@ public class Menu {
         }
     }
 
-    public void addStudent(StudentDao studentDao, Scanner scanner) {
+    public void addStudent() {
         Student student = new Student();
 
         System.out.println("Type first name of a student:");
@@ -126,7 +126,7 @@ public class Menu {
                 "Student " + student.getFirstName() + " " + student.getLastName() + " was successfully added.");
     }
 
-    public void deleteStudentById(StudentDao studentDao, Scanner scanner) {
+    public void deleteStudentById() {
         List<Student> students = studentDao.getAll();
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
@@ -145,7 +145,7 @@ public class Menu {
         }
     }
 
-    public void addStudentCourse(CourseDao courseDao, Scanner scanner, StudentDao studentDao) throws SQLException {
+    public void addStudentCourse() throws SQLException {
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
         Student student = studentDao.getAll().stream().filter(s -> s.getId() == studentId).findAny().orElse(null);
@@ -172,7 +172,7 @@ public class Menu {
         }
     }
 
-    public void deleteStudentCourse(StudentDao studentDao, CourseDao courseDao, Scanner scanner) throws SQLException {
+    public void deleteStudentCourse() throws SQLException {
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
         Student student = studentDao.getAll().stream().filter(s -> s.getId() == studentId).findAny().orElse(null);
