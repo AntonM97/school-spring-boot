@@ -17,13 +17,13 @@ import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @SpringBootApplication
-public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
+public class Main implements CommandLineRunner {
 
     @Autowired
     private ApplicationContext context;
 
     public static void main(String[] args) {
-        SpringApplication.run(SqlSchoolSpringJdbcApplication.class, args);
+        SpringApplication.run(Main.class, args);
     }
 
     @Override
