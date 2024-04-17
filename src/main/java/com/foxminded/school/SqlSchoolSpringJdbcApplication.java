@@ -32,9 +32,7 @@ public class SqlSchoolSpringJdbcApplication implements CommandLineRunner {
     private ApplicationContext context;
 
     public static void main(String[] args) {
-        LOG.info("STARTING THE APPLICATION");
         SpringApplication.run(SqlSchoolSpringJdbcApplication.class, args);
-        LOG.info("APPLICATION FINISHED");
     }
 
     @Override
