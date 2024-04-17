@@ -1,4 +1,4 @@
-package com.foxminded.school;
+package com.foxminded.school.config;
 
 import javax.sql.DataSource;
 
@@ -14,7 +14,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 @Configuration
 @ComponentScan("com.foxminded.school.spring.console")
 @PropertySource("classpath:application.properties")
-public class SpringJdbcConfiguration {
+public class JdbcConfiguration {
     
     @Autowired
     private Environment env;

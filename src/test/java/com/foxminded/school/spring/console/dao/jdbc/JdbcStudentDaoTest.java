@@ -15,13 +15,13 @@ import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
-import com.foxminded.school.SpringJdbcConfiguration;
+import com.foxminded.school.config.JdbcConfiguration;
 import com.foxminded.school.dao.jdbc.JdbcStudentDao;
 import com.foxminded.school.model.Student;
 
 @Sql({ "/drop_schema.sql", "/schema.sql" })
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = SpringJdbcConfiguration.class)
+@ContextConfiguration(classes = JdbcConfiguration.class)
 class JdbcStudentDaoTest extends TestcontainerTest {
 
     @Autowired

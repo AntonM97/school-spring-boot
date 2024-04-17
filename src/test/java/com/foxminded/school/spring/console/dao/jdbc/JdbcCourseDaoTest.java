@@ -19,13 +19,13 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.testcontainers.containers.PostgreSQLContainer;
 
-import com.foxminded.school.SpringJdbcConfiguration;
+import com.foxminded.school.config.JdbcConfiguration;
 import com.foxminded.school.dao.jdbc.JdbcCourseDao;
 import com.foxminded.school.model.Course;
 
 @Sql({ "/drop_schema.sql", "/schema.sql" })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@ContextConfiguration(classes = SpringJdbcConfiguration.class)
+@ContextConfiguration(classes = JdbcConfiguration.class)
 class JdbcCourseDaoTest extends TestcontainerTest {
 
     @Autowired
