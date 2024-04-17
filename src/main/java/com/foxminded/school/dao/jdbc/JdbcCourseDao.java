@@ -20,9 +20,8 @@ public class JdbcCourseDao implements CourseDao {
     private static final String ADD_COURSE = "INSERT INTO courses (course_name, course_description) VALUES (?, ?)";
     private static final String COURSE_UPDATE = "UPDATE courses SET course_name=?, course_description=? WHERE course_id=?";
     private static final String COURSE_DELETE_BY_ID = "DELETE FROM courses WHERE course_id=?";
-    private static final String QUERY_COURSES_OF_STUDENT = "SELECT courses.course_id, courses.course_name, courses.course_description "
-            + "FROM  courses, students_courses " + "WHERE courses.course_id = students_courses.course_id "
-            + "AND students_courses.student_id = ?";
+    private static final String QUERY_COURSES_OF_STUDENT = "SELECT * FROM  courses LEFT JOIN students_courses ON "
+            + "courses.course_id = students_courses.course_id WHERE students_courses.student_id = ?";
 
     private final JdbcTemplate jdbcTemplate;
 
