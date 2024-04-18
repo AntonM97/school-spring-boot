@@ -17,7 +17,7 @@ public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
     private static final String STUDENT_INSERTION = "INSERT INTO students (first_name, last_name, group_id) VALUES (?, ?, ?)";
-    private static final String STUDENT_UPDATE = "UPDATE students SET group_id=?, first_name=?, last_name=?   WHERE student_id=?";
+    private static final String STUDENT_UPDATE = "UPDATE students SET first_name=?, last_name=?, group_id=?  WHERE student_id=?";
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
     private static final String INSERT_STUDENTS_COURSES = "INSERT INTO students_courses (student_id, course_id) VALUES (?, ?)";
     private static final String REMOVE_STUDENT_FROM_COURSE = "DELETE FROM students_courses WHERE student_id = ? AND course_id = ?";
@@ -58,7 +58,7 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public void update(Student student) {
-        jdbcTemplate.update(STUDENT_UPDATE, student.getGroupId(), student.getFirstName(), student.getLastName(),
+        jdbcTemplate.update(STUDENT_UPDATE, student.getFirstName(), student.getLastName(), student.getGroupId(),
                 student.getId());
     }
 
