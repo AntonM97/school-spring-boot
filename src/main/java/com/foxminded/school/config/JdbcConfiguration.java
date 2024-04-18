@@ -27,7 +27,7 @@ public class JdbcConfiguration {
     private String driverClassName;
 
     @Bean
-    DataSource postgresDataSource() {
+    DataSource dataSource() {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
         dataSource.setUrl(url);
         dataSource.setDriverClassName(driverClassName);
@@ -38,12 +38,12 @@ public class JdbcConfiguration {
     }
 
     @Bean
-    JdbcTemplate getJdbcTemplate(DataSource dataSource) {
+    JdbcTemplate jdbcTemplate(DataSource dataSource) {
         return new JdbcTemplate(dataSource);
     }
 
     @Bean
-    Scanner getScanner() {
+    Scanner scanner() {
         return new Scanner(System.in);
     }
 }
