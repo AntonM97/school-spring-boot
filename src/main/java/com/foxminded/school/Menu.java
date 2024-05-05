@@ -3,6 +3,7 @@ package com.foxminded.school;
 import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
@@ -64,23 +65,13 @@ public class Menu {
     }
 
     public void getSmallestGroups() {
-        List<Group> groups = groupDao.getAll();
-        List<Student> students = studentDao.getAll();
-
-        List<Group> groupsWithStudents = groups.stream().map(g -> {
-            List<Student> studentsWithGroupId = students.stream().filter(s -> s.getGroupId() == g.getId())
-                    .collect(Collectors.toList());
-            g.setStudents(studentsWithGroupId);
-            return g;
-        }).collect(Collectors.toList());
-
         System.out.println("Groups smaller than (or equal):");
         int maxGroupSize = scanner.nextInt();
+        scanner.nextLine();
 
-        List<Group> selectedGroups = groupsWithStudents.stream().filter(g -> g.getStudents().size() <= maxGroupSize)
-                .collect(Collectors.toList());
+        Map<Group, Integer> groupsWithStudentQuantity = groupDao.getGroupSmallerThan(maxGroupSize);
 
-        selectedGroups.stream().map(g -> g.getId() + " " + g.getName() + " " + g.getStudents().size())
+        groupsWithStudentQuantity.entrySet().stream().sorted(Comparator.comparingInt(e->e.getKey().getId())).map(e -> e.getKey().getId() + " " + e.getKey().getName() + " " + e.getValue())
                 .forEach(System.out::println);
     }
 

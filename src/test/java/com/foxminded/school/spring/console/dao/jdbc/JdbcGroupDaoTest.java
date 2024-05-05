@@ -3,7 +3,9 @@ package com.foxminded.school.spring.console.dao.jdbc;
 import static org.junit.Assert.assertEquals;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -86,8 +88,27 @@ class JdbcGroupDaoTest extends TestcontainerTest {
         assertEquals(0, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
     }
 
-    void insertGroup() {
+    
+    @Test
+    void getGroupSmallerThan() {
+        //given
+        insertGroup();
+        insertStudent();
+        Map<Group, Integer> expected = new HashMap<>();
+        expected.put(new Group(1, "G"), 1);
+        //when
+        Map<Group, Integer> actual = groupDao.getGroupSmallerThan(10);
+        //than
+        assertEquals(expected, actual);
+    }
+    
+    private void insertGroup() {
         jdbcTemplate.execute("INSERT INTO groups (group_name) VALUES ('G')");
     }
+    
+    private void insertStudent() {
+        jdbcTemplate.execute("INSERT INTO students (first_name, last_name, group_id) VALUES ('A', 'A', 1)");
+    }
+    
 
 }
