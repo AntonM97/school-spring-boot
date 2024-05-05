@@ -3,12 +3,14 @@ package com.foxminded.school.dao.jdbc;
 import java.sql.PreparedStatement;
 import java.util.List;
 
+import org.springframework.asm.Type;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Student;
 
@@ -16,6 +18,7 @@ import com.foxminded.school.model.Student;
 public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
+    private static final String QUERY_BY_ID = "SELECT * FROM students WHERE id=?";
     private static final String STUDENT_INSERTION = "INSERT INTO students (first_name, last_name, group_id) VALUES (?, ?, ?)";
     private static final String STUDENT_UPDATE = "UPDATE students SET first_name=?, last_name=?, group_id=?  WHERE student_id=?";
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
@@ -23,9 +26,11 @@ public class JdbcStudentDao implements StudentDao {
     private static final String REMOVE_STUDENT_FROM_COURSE = "DELETE FROM students_courses WHERE student_id = ? AND course_id = ?";
 
     private JdbcTemplate jdbcTemplate;
+    private GroupDao groupDao;
 
-    public JdbcStudentDao(JdbcTemplate jdbcTemplate) {
+    public JdbcStudentDao(JdbcTemplate jdbcTemplate, GroupDao groupDao) {
         this.jdbcTemplate = jdbcTemplate;
+        this.groupDao = groupDao;
     }
 
     RowMapper<Student> studentRowMapper = (rs, rowNum) -> {
@@ -33,7 +38,7 @@ public class JdbcStudentDao implements StudentDao {
         s.setId(rs.getInt("student_id"));
         s.setFirstName(rs.getString("first_name"));
         s.setLastName(rs.getString("last_name"));
-        s.setGroupId(rs.getInt("group_id"));
+        s.setGroup(groupDao.getById(rs.getInt("group_id")));
         return s;
     };
 
@@ -49,7 +54,11 @@ public class JdbcStudentDao implements StudentDao {
             PreparedStatement ps = connection.prepareStatement(STUDENT_INSERTION, new String[] { "student_id" });
             ps.setString(1, student.getFirstName());
             ps.setString(2, student.getLastName());
-            ps.setInt(3, student.getGroupId());
+            if(student.getGroup() == null) {
+                ps.setNull(3, Type.INT);
+            }else {
+                ps.setInt(3, student.getGroup().getId());
+            }
             return ps;
         }, keyHolder);
 
@@ -58,7 +67,7 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public void update(Student student) {
-        jdbcTemplate.update(STUDENT_UPDATE, student.getFirstName(), student.getLastName(), student.getGroupId(),
+        jdbcTemplate.update(STUDENT_UPDATE, student.getFirstName(), student.getLastName(), student.getGroup().getId(),
                 student.getId());
     }
 
@@ -75,5 +84,10 @@ public class JdbcStudentDao implements StudentDao {
     @Override
     public void removeStudentFromCourse(int studentId, int courseId) {
         jdbcTemplate.update(REMOVE_STUDENT_FROM_COURSE, studentId, courseId);
+    }
+
+    @Override
+    public Student getById(int id) {
+        return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
     }
 }

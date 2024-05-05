@@ -8,8 +8,8 @@ public class Student {
 
     private int id;
     private String firstName;
-    private String secondName;
-    private Integer groupId;
+    private String lastName;
+    private Group group;
     private List<Course> courses = new ArrayList<>();
 
     public Student() {
@@ -18,22 +18,15 @@ public class Student {
     public Student(int id, String firstName, String lastName) {
         this.id = id;
         this.firstName = firstName;
-        this.secondName = lastName;
+        this.lastName = lastName;
     }
 
-    public Student(int id, String firstName, String lastName, Integer groupId) {
+    public Student(int id, String firstName, String lastName, Group group) {
+        super();
         this.id = id;
         this.firstName = firstName;
-        this.secondName = lastName;
-        this.groupId = groupId;
-    }
-
-    public List<Course> getCourses() {
-        return courses;
-    }
-
-    public void setCourses(List<Course> frequentedCourses) {
-        this.courses = frequentedCourses;
+        this.lastName = lastName;
+        this.group = group;
     }
 
     public int getId() {
@@ -53,24 +46,32 @@ public class Student {
     }
 
     public String getLastName() {
-        return secondName;
+        return lastName;
     }
 
     public void setLastName(String secondName) {
-        this.secondName = secondName;
+        this.lastName = secondName;
     }
 
-    public Integer getGroupId() {
-        return groupId;
+    public Group getGroup() {
+        return group;
     }
 
-    public void setGroupId(Integer groupId) {
-        this.groupId = groupId;
+    public void setGroup(Group group) {
+        this.group = group;
+    }
+
+    public List<Course> getCourses() {
+        return courses;
+    }
+
+    public void setCourses(List<Course> frequentedCourses) {
+        this.courses = frequentedCourses;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(firstName, id, secondName);
+        return Objects.hash(firstName, id, lastName);
     }
 
     @Override
@@ -82,7 +83,7 @@ public class Student {
         if (getClass() != obj.getClass())
             return false;
         Student other = (Student) obj;
-        return id == other.id && firstName.equals(other.firstName) && secondName.equals(other.secondName);
+        return id == other.id && firstName.equals(other.firstName) && lastName.equals(other.lastName);
     }
 
 }

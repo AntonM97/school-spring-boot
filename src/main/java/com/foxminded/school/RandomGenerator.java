@@ -49,26 +49,25 @@ public class RandomGenerator {
         }).collect(Collectors.toList());
     }
 
-    public List<Group> addStudentsToGroups(List<Group> groups, List<Student> students, int min, int max) {
+    public void addStudentsToGroups(List<Group> groups, List<Student> students, int min, int max) {
         students.forEach(s -> {
             int randomGroupIndex = random.nextInt(groups.size());
             Group g = groups.get(randomGroupIndex);
             g.getStudents().add(s);
+            s.setGroup(g);
         });
 
         for (Group g : groups) {
             while (g.getStudents().size() > max) {
-                g.getStudents().remove(random.nextInt(g.getStudents().size()));
+                int index = random.nextInt(g.getStudents().size());
+                Student student = g.getStudents().get(index);
+                g.getStudents().remove(index);
+                student.setGroup(null);
             }
             if (g.getStudents().size() < min) {
                 g.getStudents().clear();
             }
         }
-
-        return groups.stream().map(g -> {
-            g.getStudents().stream().forEach(s -> s.setGroupId(g.getId()));
-            return g;
-        }).collect(Collectors.toList());
     }
 
     public List<Student> addCoursesToStudents(List<Student> students, List<Course> courses, int maxCoursesQuantity) {

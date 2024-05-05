@@ -20,6 +20,7 @@ public class JdbcGroupDao implements GroupDao {
 
     private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
     private static final String QUERY_ALL = "SELECT * FROM groups";
+    private static final String QUERY_BY_ID = "SELECT * FROM groups WHERE id=?";
     private static final String GROUP_UPDATE = "UPDATE groups SET group_name = ? WHERE group_id = ?";
     private static final String GROUP_DELETE = "DELETE FROM groups WHERE group_id=?";
     private static final String GET_GROUP_SMALLER_THAN = "SELECT g.group_id, g.group_name, s.student_q "
@@ -42,6 +43,11 @@ public class JdbcGroupDao implements GroupDao {
     @Override
     public List<Group> getAll() {
         return jdbcTemplate.query(QUERY_ALL, groupRowMapper);
+    }
+    
+    @Override
+    public Group getById(int id) {
+        return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);
     }
 
     @Override

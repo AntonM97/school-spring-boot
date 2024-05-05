@@ -37,21 +37,19 @@ public class ApplicationRunner implements CommandLineRunner {
         ResourceFileReader reader = new ResourceFileReader();
         RandomGenerator randomGenerator = new RandomGenerator();
         List<Group> groups = randomGenerator.generateGroups(10);
-        groups.forEach(g-> groupDao.create(g));
+        groups.forEach(groupDao::create);
 
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), 200);
-        List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, 10, 30);
-        groupsWithStudents.stream()
-        .forEach(g -> g.getStudents().stream().forEach(s-> studentDao.create(s)));
+        randomGenerator.addStudentsToGroups(groups, students, 10, 30);
+        students.stream().forEach(studentDao::create);
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.forEach(c-> courseDao.create(c));
+        courses.forEach(courseDao::create);
 
         List<Student> studentsWithCourses = randomGenerator
                 .addCoursesToStudents(studentDao.getAll(), courses, 3);
         studentsWithCourses.forEach(s -> s.getCourses().stream()
                 .forEach(c -> studentDao.addStudentCourses(s.getId(), c.getId())));
     }
-
 }
