@@ -15,12 +15,17 @@ import com.foxminded.school.model.Student;
 @Component
 public class ApplicationRunner implements CommandLineRunner {
 
+    private ResourceFileReader reader;
+    private RandomGenerator randomGenerator;
     private StudentDao studentDao;
     private CourseDao courseDao;
     private GroupDao groupDao;
     private Menu menu;
 
-    public ApplicationRunner(StudentDao studentDao, CourseDao courseDao, GroupDao groupDao, Menu menu) {
+    public ApplicationRunner(ResourceFileReader reader, RandomGenerator randomGenerator, StudentDao studentDao,
+            CourseDao courseDao, GroupDao groupDao, Menu menu) {
+        this.reader = reader;
+        this.randomGenerator = randomGenerator;
         this.studentDao = studentDao;
         this.courseDao = courseDao;
         this.groupDao = groupDao;
@@ -34,8 +39,6 @@ public class ApplicationRunner implements CommandLineRunner {
     }
 
     public void generateRandomData() {
-        ResourceFileReader reader = new ResourceFileReader();
-        RandomGenerator randomGenerator = new RandomGenerator();
         List<Group> groups = randomGenerator.generateGroups(10);
         groups.forEach(groupDao::create);
 
