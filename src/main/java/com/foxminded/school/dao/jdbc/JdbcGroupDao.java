@@ -44,7 +44,7 @@ public class JdbcGroupDao implements GroupDao {
     public List<Group> getAll() {
         return jdbcTemplate.query(QUERY_ALL, groupRowMapper);
     }
-    
+
     @Override
     public Group getById(int id) {
         return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);

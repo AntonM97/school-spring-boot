@@ -19,20 +19,20 @@ public class ApplicationRunner implements CommandLineRunner {
     private CourseDao courseDao;
     private GroupDao groupDao;
     private Menu menu;
-    
+
     public ApplicationRunner(StudentDao studentDao, CourseDao courseDao, GroupDao groupDao, Menu menu) {
         this.studentDao = studentDao;
         this.courseDao = courseDao;
         this.groupDao = groupDao;
         this.menu = menu;
     }
-    
+
     @Override
     public void run(String... args) throws Exception {
         generateRandomData();
         menu.start();
     }
-    
+
     public void generateRandomData() {
         ResourceFileReader reader = new ResourceFileReader();
         RandomGenerator randomGenerator = new RandomGenerator();
@@ -47,9 +47,8 @@ public class ApplicationRunner implements CommandLineRunner {
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.forEach(courseDao::create);
 
-        List<Student> studentsWithCourses = randomGenerator
-                .addCoursesToStudents(studentDao.getAll(), courses, 3);
-        studentsWithCourses.forEach(s -> s.getCourses().stream()
-                .forEach(c -> studentDao.addStudentCourses(s.getId(), c.getId())));
+        List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(studentDao.getAll(), courses, 3);
+        studentsWithCourses
+                .forEach(s -> s.getCourses().stream().forEach(c -> studentDao.addStudentCourses(s.getId(), c.getId())));
     }
 }

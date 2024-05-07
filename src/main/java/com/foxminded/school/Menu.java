@@ -71,7 +71,8 @@ public class Menu {
 
         Map<Group, Integer> groupsWithStudentQuantity = groupDao.getGroupSmallerThan(maxGroupSize);
 
-        groupsWithStudentQuantity.entrySet().stream().sorted(Comparator.comparingInt(e->e.getKey().getId())).map(e -> e.getKey().getId() + " " + e.getKey().getName() + " " + e.getValue())
+        groupsWithStudentQuantity.entrySet().stream().sorted(Comparator.comparingInt(e -> e.getKey().getId()))
+                .map(e -> e.getKey().getId() + " " + e.getKey().getName() + " " + e.getValue())
                 .forEach(System.out::println);
     }
 

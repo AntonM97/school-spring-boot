@@ -54,9 +54,9 @@ public class JdbcStudentDao implements StudentDao {
             PreparedStatement ps = connection.prepareStatement(STUDENT_INSERTION, new String[] { "student_id" });
             ps.setString(1, student.getFirstName());
             ps.setString(2, student.getLastName());
-            if(student.getGroup() == null) {
+            if (student.getGroup() == null) {
                 ps.setNull(3, Type.INT);
-            }else {
+            } else {
                 ps.setInt(3, student.getGroup().getId());
             }
             return ps;
@@ -75,7 +75,7 @@ public class JdbcStudentDao implements StudentDao {
     public void delete(Student student) {
         jdbcTemplate.update(STUDENT_DELETE_BY_ID, student.getId());
     }
-    
+
     @Override
     public void addStudentCourses(int studentId, int courseId) {
         jdbcTemplate.update(INSERT_STUDENTS_COURSES, studentId, courseId);
