@@ -1,0 +1,9 @@
+spring:
+    application:
+        name: sql-school-spring-jdbc
+
+    datasource:
+        driver-class-name: org.postgresql.Driver
+        url: jdbc:postgresql://localhost:5433/school_db
+        username: postgres
+        password: password
