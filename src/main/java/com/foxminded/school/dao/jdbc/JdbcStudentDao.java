@@ -18,7 +18,7 @@ import com.foxminded.school.model.Student;
 public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
-    private static final String QUERY_BY_ID = "SELECT * FROM students WHERE id=?";
+    private static final String QUERY_BY_ID = "SELECT * FROM students WHERE student_id=?";
     private static final String STUDENT_INSERTION = "INSERT INTO students (first_name, last_name, group_id) VALUES (?, ?, ?)";
     private static final String STUDENT_UPDATE = "UPDATE students SET first_name=?, last_name=?, group_id=?  WHERE student_id=?";
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
