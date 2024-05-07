@@ -3,7 +3,6 @@ package com.foxminded.school;
 import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
@@ -69,11 +68,9 @@ public class Menu {
         int maxGroupSize = scanner.nextInt();
         scanner.nextLine();
 
-        Map<Group, Integer> groupsWithStudentQuantity = groupDao.getGroupSmallerThan(maxGroupSize);
+        List<Group> groups = groupDao.getGroupSmallerThanOrEqual(maxGroupSize);
 
-        groupsWithStudentQuantity.entrySet().stream().sorted(Comparator.comparingInt(e -> e.getKey().getId()))
-                .map(e -> e.getKey().getId() + " " + e.getKey().getName() + " " + e.getValue())
-                .forEach(System.out::println);
+        groups.stream().sorted(Comparator.comparing(Group::getId)).map(g -> g.getId() + " " + g.getName()).forEach(System.out::println);
     }
 
     public void getStudentsWithCourse() throws SQLException {

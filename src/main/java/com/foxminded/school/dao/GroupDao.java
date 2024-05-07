@@ -1,10 +1,10 @@
 package com.foxminded.school.dao;
 
-import java.util.Map;
+import java.util.List;
 
 import com.foxminded.school.model.Group;
 
 public interface GroupDao extends GenericDao<Group> {
 
-    public Map<Group, Integer> getGroupSmallerThan(int studentsQuantity);
+    public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity);
 }
