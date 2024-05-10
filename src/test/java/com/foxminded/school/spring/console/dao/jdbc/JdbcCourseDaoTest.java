@@ -22,7 +22,7 @@ import com.foxminded.school.model.Course;
 @JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcCourseDao.class,
         JdbcTemplate.class }))
 @AutoConfigureTestDatabase(replace = Replace.NONE)
-class JdbcCourseDaoTest extends TestcontainerTest{
+class JdbcCourseDaoTest extends TestcontainerTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;

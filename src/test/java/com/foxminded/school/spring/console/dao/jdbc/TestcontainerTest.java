@@ -13,7 +13,7 @@ public class TestcontainerTest {
 
     @Container
     private static PostgreSQLContainer<?> container = new PostgreSQLContainer<>("postgres:alpine3.19").withReuse(true);
-    
+
     @DynamicPropertySource
     public static void overrideProps(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.driver-class-name", container::getDriverClassName);
@@ -21,12 +21,12 @@ public class TestcontainerTest {
         registry.add("spring.datasource.username", container::getUsername);
         registry.add("spring.datasource.password", container::getPassword);
     }
-    
+
     @BeforeAll
     public static void setUp() {
         container.start();
     }
-    
+
     @AfterAll
     static void afterAll() {
         container.stop();

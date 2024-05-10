@@ -14,7 +14,7 @@ import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @Component
-public class Application implements  ApplicationRunner{
+public class Application implements ApplicationRunner {
 
     private ResourceFileReader reader;
     private RandomGenerator randomGenerator;
@@ -32,7 +32,7 @@ public class Application implements  ApplicationRunner{
         this.groupDao = groupDao;
         this.menu = menu;
     }
-    
+
     @Override
     public void run(ApplicationArguments args) throws Exception {
         generateRandomData();

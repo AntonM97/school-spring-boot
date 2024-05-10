@@ -70,7 +70,8 @@ public class Menu {
 
         List<Group> groups = groupDao.getGroupSmallerThanOrEqual(maxGroupSize);
 
-        groups.stream().sorted(Comparator.comparing(Group::getId)).map(g -> g.getId() + " " + g.getName()).forEach(System.out::println);
+        groups.stream().sorted(Comparator.comparing(Group::getId)).map(g -> g.getId() + " " + g.getName())
+                .forEach(System.out::println);
     }
 
     public void getStudentsWithCourse() throws SQLException {
