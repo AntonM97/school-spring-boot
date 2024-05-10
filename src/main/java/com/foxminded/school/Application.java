@@ -2,8 +2,9 @@ package com.foxminded.school;
 
 import java.util.List;
 
-import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
+import org.springframework.boot.ApplicationRunner;
 
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.GroupDao;
@@ -13,7 +14,7 @@ import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @Component
-public class ApplicationRunner implements CommandLineRunner {
+public class Application implements  ApplicationRunner{
 
     private ResourceFileReader reader;
     private RandomGenerator randomGenerator;
@@ -22,7 +23,7 @@ public class ApplicationRunner implements CommandLineRunner {
     private GroupDao groupDao;
     private Menu menu;
 
-    public ApplicationRunner(ResourceFileReader reader, RandomGenerator randomGenerator, StudentDao studentDao,
+    public Application(ResourceFileReader reader, RandomGenerator randomGenerator, StudentDao studentDao,
             CourseDao courseDao, GroupDao groupDao, Menu menu) {
         this.reader = reader;
         this.randomGenerator = randomGenerator;
@@ -31,9 +32,9 @@ public class ApplicationRunner implements CommandLineRunner {
         this.groupDao = groupDao;
         this.menu = menu;
     }
-
+    
     @Override
-    public void run(String... args) throws Exception {
+    public void run(ApplicationArguments args) throws Exception {
         generateRandomData();
         menu.start();
     }

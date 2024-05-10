@@ -4,34 +4,30 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.jdbc.JdbcTestUtils;
-
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
-
-import com.foxminded.school.config.JdbcConfiguration;
 import com.foxminded.school.dao.jdbc.JdbcCourseDao;
 import com.foxminded.school.model.Course;
 
-@Sql({ "/drop_schema.sql", "/schema.sql" })
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@ContextConfiguration(classes = JdbcConfiguration.class)
-class JdbcCourseDaoTest extends TestcontainerTest {
+@Sql(scripts = { "/drop_schema.sql", "/schema.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcCourseDao.class,
+        JdbcTemplate.class }))
+@AutoConfigureTestDatabase(replace = Replace.NONE)
+class JdbcCourseDaoTest extends TestcontainerTest{
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
     private JdbcCourseDao courseDao;
-
-    @BeforeEach
-    void initialize() {
-        courseDao = new JdbcCourseDao(jdbcTemplate);
-    }
 
     @Test
     void getAll() {
@@ -45,7 +41,7 @@ class JdbcCourseDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void create_shouldAddCourseToDB() {
+    void create_shouldAddCourseToDBAndAddId() {
         // given
         Course course = new Course();
         course.setName("C");
@@ -53,16 +49,6 @@ class JdbcCourseDaoTest extends TestcontainerTest {
         courseDao.create(course);
         // then
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
-    }
-
-    @Test
-    void create_shouldAddIdFromDbToCourse() {
-        // given
-        Course course = new Course();
-        course.setName("C");
-        // when
-        courseDao.create(course);
-        // then
         assertEquals(1, course.getId());
     }
 

@@ -5,46 +5,42 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
-import com.foxminded.school.config.JdbcConfiguration;
-import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.dao.jdbc.JdbcGroupDao;
 import com.foxminded.school.dao.jdbc.JdbcStudentDao;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
-@Sql({ "/drop_schema.sql", "/schema.sql" })
-@ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = JdbcConfiguration.class)
+@Sql(scripts = { "/drop_schema.sql", "/schema.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcTemplate.class,
+         JdbcStudentDao.class, JdbcGroupDao.class }))
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class JdbcStudentDaoTest extends TestcontainerTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
     private JdbcStudentDao studentDao;
-    private GroupDao groupDao;
 
-    @BeforeEach
-    void initialize() {
-        studentDao = new JdbcStudentDao(jdbcTemplate, groupDao);
-    }
-    
     @Test
     void getById() {
-        //given
+        // given
         insertGroup();
         insertStudent();
         Student expected = new Student(1, "A", "A", new Group(1, "testGroup"));
-        //when
+        // when
         Student actual = studentDao.getById(1);
-        //then
+        // then
         assertEquals(expected, actual);
     }
 
@@ -69,16 +65,17 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // then
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
+
     @Test
     void create_shouldAddNewStudentEvenIfGroupIsNull() {
-        //given
+        // given
         Student student = new Student(1, "A", "A");
-        //when
+        // when
         studentDao.create(student);
-        //then
+        // then
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
-    
+
     @Test
     void create_shouldAddIdToStudent() {
         // given
@@ -104,7 +101,7 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "students",
                 "first_name='B' AND last_name='B' AND group_id=1"));
     }
-    
+
     @Test
     void update_shouldChangeDataOfStudentEvenIfGroupIsNull() {
         // given
@@ -158,7 +155,7 @@ class JdbcStudentDaoTest extends TestcontainerTest {
     private void insertStudentCourses() {
         jdbcTemplate.execute("INSERT INTO students_courses (course_id, student_id) VALUES (1, 1)");
     }
-    
+
     private void insertGroup() {
         jdbcTemplate.execute("INSERT INTO groups (group_name) VALUES ('testGroup')");
     }
