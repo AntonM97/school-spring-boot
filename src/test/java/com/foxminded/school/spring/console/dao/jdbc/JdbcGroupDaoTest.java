@@ -21,7 +21,8 @@ import com.foxminded.school.dao.jdbc.JdbcGroupDao;
 import com.foxminded.school.model.Group;
 
 @SqlMergeMode(MergeMode.MERGE)
-@Sql(scripts = { "/drop_schema.sql", "/schema.sql", "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@Sql(scripts = { "/drop_schema.sql", "/schema.sql",
+        "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcGroupDao.class,
         JdbcTemplate.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -34,14 +35,14 @@ class JdbcGroupDaoTest extends TestcontainerTest {
 
     @Test
     void getById() {
-        //given
+        // given
         Group expected = new Group(1, "G");
-        //when
+        // when
         Group actual = groupDao.getById(1);
-        //then
+        // then
         assertEquals(expected, actual);
     }
-    
+
     @Test
     void getAll_shouldReturnListOfAllGroups() {
         // given
@@ -60,7 +61,7 @@ class JdbcGroupDaoTest extends TestcontainerTest {
         // when
         groupDao.create(group);
         // then
-        assertEquals(rowCount+1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
+        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
         assertEquals(2, group.getId());
     }
 
@@ -82,7 +83,7 @@ class JdbcGroupDaoTest extends TestcontainerTest {
         // when
         groupDao.delete(group);
         // then
-        assertEquals(initialRowCount-1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
+        assertEquals(initialRowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
     }
 
     @Test

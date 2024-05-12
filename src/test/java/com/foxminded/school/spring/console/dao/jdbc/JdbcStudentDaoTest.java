@@ -23,9 +23,10 @@ import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @SqlMergeMode(MergeMode.MERGE)
-@Sql(scripts = { "/drop_schema.sql", "/schema.sql", "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@Sql(scripts = { "/drop_schema.sql", "/schema.sql",
+        "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcTemplate.class,
-         JdbcStudentDao.class, JdbcGroupDao.class }))
+        JdbcStudentDao.class, JdbcGroupDao.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class JdbcStudentDaoTest extends TestcontainerTest {
 
@@ -62,7 +63,7 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.create(student);
         // then
-        assertEquals(rowCount+1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
         assertEquals(3, student.getId());
     }
 
@@ -76,7 +77,7 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.create(student);
         // then
-        assertEquals(rowCount+1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
 
     @Test
@@ -109,7 +110,7 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.delete(student);
         // then
-        assertEquals(rowCount-1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
 
     @Test
@@ -119,7 +120,7 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.addStudentCourses(2, 1);
         // then
-        assertEquals(rowCount+1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
+        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
     }
 
     @Test
@@ -129,6 +130,6 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.removeStudentFromCourse(1, 1);
         // then
-        assertEquals(rowCount-1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
+        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
     }
 }
