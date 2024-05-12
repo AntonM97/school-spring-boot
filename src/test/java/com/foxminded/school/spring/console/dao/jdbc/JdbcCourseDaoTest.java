@@ -18,7 +18,8 @@ import java.util.List;
 import com.foxminded.school.dao.jdbc.JdbcCourseDao;
 import com.foxminded.school.model.Course;
 
-@Sql(scripts = { "/drop_schema.sql", "/schema.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@Sql(scripts = { "/drop_schema.sql", "/schema.sql",
+        "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcCourseDao.class,
         JdbcTemplate.class }))
 @AutoConfigureTestDatabase(replace = Replace.NONE)
@@ -30,10 +31,19 @@ class JdbcCourseDaoTest extends TestcontainerTest {
     private JdbcCourseDao courseDao;
 
     @Test
+    void getById() {
+        // given
+        Course expected = new Course(1, "C");
+        // when
+        Course actual = courseDao.getById(1);
+        // then
+        assertEquals(expected, actual);
+    }
+
+    @Test
     void getAll() {
         // given
-        insertCourse();
-        List<Course> expected = Arrays.asList(new Course(1, "C"));
+        List<Course> expected = Arrays.asList(new Course(1, "C"), new Course(2, "C2", "description"));
         // when
         List<Course> actual = courseDao.getAll();
         // then
@@ -43,19 +53,32 @@ class JdbcCourseDaoTest extends TestcontainerTest {
     @Test
     void create_shouldAddCourseToDBAndAddId() {
         // given
+        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
         Course course = new Course();
-        course.setName("C");
+        course.setName("C3");
+        course.setDescription("description");
         // when
         courseDao.create(course);
         // then
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
-        assertEquals(1, course.getId());
+        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
+        assertEquals(3, course.getId());
+    }
+
+    @Test
+    void create_shouldAddCoursesWithoutDescription() {
+        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
+        Course course = new Course();
+        course.setName("C3");
+        // when
+        courseDao.create(course);
+        // then
+        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
+        assertEquals(3, course.getId());
     }
 
     @Test
     void update() {
         // given
-        insertCourse();
         Course course = new Course(1, "B");
         // when
         courseDao.update(course);
@@ -67,35 +90,20 @@ class JdbcCourseDaoTest extends TestcontainerTest {
     @Test
     void delete() {
         // given
-        insertCourse();
+        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
         // when
         courseDao.delete(new Course(1, "C"));
         // then
-        assertEquals(0, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
+        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
     }
 
     @Test
     void getByStudentId() {
         // given
-        insertCourse();
-        insertStudent();
-        insertStudentCourses();
         List<Course> expected = Arrays.asList(new Course(1, "C"));
         // when
         List<Course> actual = courseDao.getByStudentId(1);
         // then
         assertEquals(expected, actual);
-    }
-
-    private void insertCourse() {
-        jdbcTemplate.execute("INSERT INTO courses (course_name) VALUES ('C')");
-    }
-
-    private void insertStudent() {
-        jdbcTemplate.execute("INSERT INTO students (first_name, last_name) VALUES ('S', 'S')");
-    }
-
-    private void insertStudentCourses() {
-        jdbcTemplate.execute("INSERT INTO students_courses (course_id, student_id) VALUES (1, 1)");
     }
 }
