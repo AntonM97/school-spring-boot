@@ -13,12 +13,15 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.jdbc.SqlMergeMode;
+import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
 import com.foxminded.school.dao.jdbc.JdbcGroupDao;
 import com.foxminded.school.model.Group;
 
-@Sql(scripts = { "/drop_schema.sql", "/schema.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@SqlMergeMode(MergeMode.MERGE)
+@Sql(scripts = { "/drop_schema.sql", "/schema.sql", "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcGroupDao.class,
         JdbcTemplate.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -30,31 +33,40 @@ class JdbcGroupDaoTest extends TestcontainerTest {
     private JdbcGroupDao groupDao;
 
     @Test
+    void getById() {
+        //given
+        Group expected = new Group(1, "G");
+        //when
+        Group actual = groupDao.getById(1);
+        //then
+        assertEquals(expected, actual);
+    }
+    
+    @Test
     void getAll_shouldReturnListOfAllGroups() {
         // given
-        insertGroup();
-        List<Group> groupsExpected = Arrays.asList(new Group(1, "G"));
+        List<Group> expected = Arrays.asList(new Group(1, "G"));
         // when
-        List<Group> groupsActual = groupDao.getAll();
+        List<Group> actual = groupDao.getAll();
         // then
-        assertEquals(groupsExpected, groupsActual);
+        assertEquals(expected, actual);
     }
 
     @Test
     void create() {
         // given
+        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups");
         Group group = new Group("G");
         // when
         groupDao.create(group);
         // then
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
-        assertEquals(1, group.getId());
+        assertEquals(rowCount+1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
+        assertEquals(2, group.getId());
     }
 
     @Test
     void update() {
         // given
-        insertGroup();
         Group group = new Group(1, "C");
         // when
         groupDao.update(group);
@@ -65,32 +77,21 @@ class JdbcGroupDaoTest extends TestcontainerTest {
     @Test
     void delete_shouldRemoveGroupById() {
         // given
-        insertGroup();
+        int initialRowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups");
         Group group = new Group(1, "G");
         // when
         groupDao.delete(group);
         // then
-        assertEquals(0, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
+        assertEquals(initialRowCount-1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
     }
 
     @Test
     void getGroupSmallerThanOrEqual() {
         // given
-        insertGroup();
-        insertStudent();
         List<Group> expected = Arrays.asList(new Group(1, "G"));
         // when
         List<Group> actual = groupDao.getGroupSmallerThanOrEqual(10);
         // than
         assertEquals(expected, actual);
     }
-
-    private void insertGroup() {
-        jdbcTemplate.execute("INSERT INTO groups (group_name) VALUES ('G')");
-    }
-
-    private void insertStudent() {
-        jdbcTemplate.execute("INSERT INTO students (first_name, last_name, group_id) VALUES ('A', 'A', 1)");
-    }
-
 }

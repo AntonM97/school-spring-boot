@@ -38,7 +38,9 @@ public class JdbcStudentDao implements StudentDao {
         s.setId(rs.getInt("student_id"));
         s.setFirstName(rs.getString("first_name"));
         s.setLastName(rs.getString("last_name"));
-        s.setGroup(groupDao.getById(rs.getInt("group_id")));
+        if (rs.getInt("group_id") != 0) {
+            s.setGroup(groupDao.getById(rs.getInt("group_id")));
+        }
         return s;
     };
 
@@ -67,8 +69,18 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public void update(Student student) {
-        jdbcTemplate.update(STUDENT_UPDATE, student.getFirstName(), student.getLastName(), student.getGroup().getId(),
-                student.getId());
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(STUDENT_UPDATE);
+            ps.setString(1, student.getFirstName());
+            ps.setString(2, student.getLastName());
+            if (student.getGroup() == null) {
+                ps.setNull(3, Type.INT);
+            } else {
+                ps.setInt(3, student.getGroup().getId());
+            }
+            ps.setInt(4, student.getId());
+            return ps;
+        });
     }
 
     @Override
