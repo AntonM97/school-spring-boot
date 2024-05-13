@@ -1,4 +1,4 @@
-package com.foxminded.school;
+package com.foxminded.school.service;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -8,13 +8,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
-@Component
+@Service
 public class RandomGenerator {
 
     private static final String FORMATTING_PATTERN = "%s%s-%02d";

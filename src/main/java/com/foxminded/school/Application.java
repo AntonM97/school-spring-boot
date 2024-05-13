@@ -12,6 +12,7 @@ import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
+import com.foxminded.school.service.RandomGenerator;
 
 @Component
 public class Application implements ApplicationRunner {
@@ -35,7 +36,9 @@ public class Application implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        generateRandomData();
+        if (isDatabaseEmpty()) {
+            generateRandomData();
+        }        
         menu.start();
     }
 
@@ -54,5 +57,9 @@ public class Application implements ApplicationRunner {
         List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(studentDao.getAll(), courses, 3);
         studentsWithCourses
                 .forEach(s -> s.getCourses().stream().forEach(c -> studentDao.addStudentCourses(s.getId(), c.getId())));
+    }
+    
+    private boolean isDatabaseEmpty() {
+        return false;//TODO finish method
     }
 }
