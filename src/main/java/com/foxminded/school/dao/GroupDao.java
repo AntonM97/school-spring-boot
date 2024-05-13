@@ -1,0 +1,10 @@
+package com.foxminded.school.dao;
+
+import java.util.List;
+
+import com.foxminded.school.model.Group;
+
+public interface GroupDao extends GenericDao<Group> {
+
+    public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity);
+}
