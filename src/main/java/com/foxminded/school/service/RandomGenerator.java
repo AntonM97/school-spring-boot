@@ -25,7 +25,7 @@ public class RandomGenerator {
         return Stream.generate(() -> new Group(generateGroupName())).limit(quantity).collect(Collectors.toList());
     }
 
-    public String generateGroupName() {
+    private String generateGroupName() {
         return String.format(FORMATTING_PATTERN, (char) (random.nextInt(26) + 'A'), (char) (random.nextInt(26) + 'A'),
                 random.nextInt(99));
     }
