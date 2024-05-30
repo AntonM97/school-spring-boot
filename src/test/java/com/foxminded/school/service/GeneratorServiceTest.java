@@ -35,11 +35,6 @@ class GeneratorServiceTest {
         //when it use course create
         
         //when it use student create
-        
-        
-        
-        
-        
         //when(groupDao.create(any(Group.class)));
             //Course course = getCourse();
             //when(courseDao.create(any(Course.class))).thenReturn(course);
