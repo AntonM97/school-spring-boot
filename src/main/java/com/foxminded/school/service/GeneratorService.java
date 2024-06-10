@@ -18,28 +18,15 @@ public class GeneratorService implements Generator{
     private ResourceFileReader reader;
     private RandomGenerator randomGenerator;
     private StudentDao studentDao;
-    private CourseDao courseDao;
-    private GroupDao groupDao;
 
     public GeneratorService(ResourceFileReader reader, RandomGenerator randomGenerator, StudentDao studentDao,
             CourseDao courseDao, GroupDao groupDao) {
         this.reader = reader;
-        this.randomGenerator = randomGenerator;
-        this.studentDao = studentDao;
-        this.courseDao = courseDao;
-        this.groupDao = groupDao;
     }
 
     public void generate(int groupsQuantity, int studentsQuantity, int minGroupSize, int maxGroupSize,
             int courseQuantity, int maxCoursePerStudent) {
-       
-
-        List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
-                reader.readToList("second_names.txt"), studentsQuantity);
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
-        students.stream().forEach(studentDao::create);
-
-        
 
         List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(studentDao.getAll(), courses, maxCoursePerStudent);
         studentsWithCourses
