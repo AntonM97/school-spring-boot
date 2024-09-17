@@ -28,6 +28,11 @@ public class Student {
         this.lastName = lastName;
         this.group = group;
     }
+    
+    public Student(String firstName, String lastName) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
 
     public int getId() {
         return id;
