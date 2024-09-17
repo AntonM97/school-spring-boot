@@ -34,21 +34,21 @@ class JdbcStudentDaoTest extends TestcontainerTest {
     private JdbcStudentDao studentDao;
 
     @Test
-    void getById() {
-        // given
-        Student expected = new Student(1, "A", "A", new Group(1, "G"));
-        // when
-        Student actual = studentDao.getById(1);
-        // then
-        assertEquals(expected, actual);
-    }
-
-    @Test
     void getAll_shouldReturnListOfStudents() {
         // given
         List<Student> expected = Arrays.asList(new Student(1, "A", "A", new Group(1, "G")), new Student(2, "S", "S"));
         // when
         List<Student> actual = studentDao.getAll();
+        // then
+        assertEquals(expected, actual);
+    }
+    
+    @Test
+    void getById() {
+        // given
+        Student expected = new Student(1, "A", "A", new Group(1, "G"));
+        // when
+        Student actual = studentDao.getById(1);
         // then
         assertEquals(expected, actual);
     }
@@ -118,6 +118,16 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.delete(student);
         // then
+        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+    }
+    
+    @Test
+    void deleteById() {
+        //given
+        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students");
+        //when
+        studentDao.deleteById(1);
+        //then
         assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
 
