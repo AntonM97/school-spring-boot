@@ -9,17 +9,14 @@ import com.foxminded.school.model.Group;
 
 @Service
 public class GroupService {
-    
-    private RandomGenerator generator;
+
     private GroupDao groupDao;
 
-    public GroupService(RandomGenerator generator, GroupDao groupDao) {
-        this.generator = generator;
+    public GroupService(GroupDao groupDao) {
         this.groupDao = groupDao;
     }
-    
-    public void generateGroups(int quantity) {
-        List<Group> groups = generator.generateGroups(quantity);
-        groups.forEach(groupDao::create);
+
+    public List<Group> getGroupSmallerThan(int groupSize) {
+        return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
 }

@@ -4,25 +4,49 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.foxminded.school.ResourceFileReader;
 import com.foxminded.school.dao.StudentDao;
+import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
 @Service
 public class StudentService {
     
     private StudentDao studentDao;
-    private RandomGenerator randomGenerator;
-    private ResourceFileReader reader;
     
-    public StudentService(StudentDao studentDao, RandomGenerator randomGenerator) {
+    public StudentService(StudentDao studentDao) {
         this.studentDao = studentDao;
-        this.randomGenerator = randomGenerator;
     }
     
-    public void GenerateStudents(int number) {
-        List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
-                reader.readToList("second_names.txt"), number);
-        students.stream().forEach(studentDao::create);
+    public boolean addStudent(String firstName, String lastName) {
+        //TODO add check if table is empty
+        Student student = new Student(firstName, lastName);
+        studentDao.create(student);
+        return student.getId() != 0;
+    }
+    
+    public boolean deleteStudentById(int id) {
+        studentDao.deleteById(id);
+        return false;
+    }
+    
+    public Student checkIfExistById(int id) {
+        return studentDao.getById(id);
+    }
+    
+    public List<Student> getStudentByCourse(Course course){
+        return studentDao.getByCourseId(course.getId());
+    }
+    
+    public Student getById(int id) {
+        return studentDao.getById(id);
+    }
+    
+    public boolean addStudentCourses(int studentId, int courseId) {
+        int affectedRows = studentDao.addStudentCourses(studentId, courseId);
+        return affectedRows>0;
+    }
+
+    public void removeStudentFromCourse(int studentId, int courseId) {
+        studentDao.removeStudentFromCourse(studentId, courseId);
     }
 }

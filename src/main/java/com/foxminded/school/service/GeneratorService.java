@@ -13,22 +13,38 @@ import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @Service
-public class GeneratorService implements Generator{
+public class GeneratorService implements Generator {
 
     private ResourceFileReader reader;
     private RandomGenerator randomGenerator;
     private StudentDao studentDao;
+    private CourseDao courseDao;
+    private GroupDao groupDao;
 
     public GeneratorService(ResourceFileReader reader, RandomGenerator randomGenerator, StudentDao studentDao,
             CourseDao courseDao, GroupDao groupDao) {
+        this.studentDao = studentDao;
+        this.courseDao = courseDao;
+        this.groupDao = groupDao;
         this.reader = reader;
     }
 
     public void generate(int groupsQuantity, int studentsQuantity, int minGroupSize, int maxGroupSize,
             int courseQuantity, int maxCoursePerStudent) {
+        List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
+                reader.readToList("second_names.txt"), studentsQuantity);
+        students.stream().forEach(studentDao::create);
+
+        List<Group> groups = randomGenerator.generateGroups(groupsQuantity);
+        groups.forEach(groupDao::create);
+
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
 
-        List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(studentDao.getAll(), courses, maxCoursePerStudent);
+        List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
+        courses.forEach(courseDao::create);
+
+        List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(studentDao.getAll(), courses,
+                maxCoursePerStudent);
         studentsWithCourses
                 .forEach(s -> s.getCourses().stream().forEach(c -> studentDao.addStudentCourses(s.getId(), c.getId())));
     }
