@@ -17,8 +17,6 @@ import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
-import com.foxminded.school.dao.jdbc.JdbcGroupDao;
-import com.foxminded.school.dao.jdbc.JdbcStudentDao;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
@@ -52,6 +50,16 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         List<Student> actual = studentDao.getAll();
         // then
+        assertEquals(expected, actual);
+    }
+    
+    @Test
+    void getByCourseId_shouldReturnListOfStudents_whenCoursesAreAssigned() {
+        //given
+        List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
+        //when
+        List<Student> actual = studentDao.getByCourseId(1);
+        //then
         assertEquals(expected, actual);
     }
 
