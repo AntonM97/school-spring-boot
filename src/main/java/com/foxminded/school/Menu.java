@@ -3,17 +3,18 @@ package com.foxminded.school;
 import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
-import com.foxminded.school.dao.CourseDao;
-import com.foxminded.school.dao.GroupDao;
-import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
+import com.foxminded.school.service.CourseService;
+import com.foxminded.school.service.GroupService;
+import com.foxminded.school.service.StudentService;
 
 @Component
 public class Menu {
@@ -22,15 +23,15 @@ public class Menu {
     private static final String NO_STUDENT_PATTERN = "Student with id \"%d\" doesn't exist.";
     private static final String NO_COURSE_PATTERN = "Course with id \"%d\" doesn't exist.";
 
-    private GroupDao groupDao;
-    private StudentDao studentDao;
-    private CourseDao courseDao;
+    private GroupService groupService;
+    private StudentService studentService;
+    private CourseService courseService;
     private Scanner scanner;
 
-    public Menu(GroupDao groupDao, StudentDao studentDao, CourseDao courseDao, Scanner scanner) {
-        this.groupDao = groupDao;
-        this.studentDao = studentDao;
-        this.courseDao = courseDao;
+    public Menu(GroupService groupService, StudentService studentService, CourseService courseService, Scanner scanner) {
+        this.groupService = groupService;
+        this.studentService = studentService;
+        this.courseService = courseService;
         this.scanner = scanner;
     }
 
@@ -44,7 +45,7 @@ public class Menu {
         String input = scanner.nextLine();
         while (!input.equals("exit")) {
             if (input.contains("a")) {
-                getSmallestGroups();
+                findGroupSmallerThan();
             } else if (input.contains("b")) {
                 getStudentsWithCourse();
             } else if (input.contains("c")) {
@@ -62,94 +63,104 @@ public class Menu {
             input = scanner.nextLine();
         }
     }
-
-    public void getSmallestGroups() {
+    
+    public void findGroupSmallerThan() {
         System.out.println("Groups smaller than (or equal):");
         int maxGroupSize = scanner.nextInt();
         scanner.nextLine();
 
-        List<Group> groups = groupDao.getGroupSmallerThanOrEqual(maxGroupSize);
+        List<Group> groups = groupService.getGroupSmallerThan(maxGroupSize);
 
         groups.stream().sorted(Comparator.comparing(Group::getId)).map(g -> g.getId() + " " + g.getName())
                 .forEach(System.out::println);
     }
 
-    public void getStudentsWithCourse() throws SQLException {
-        String formatting = "%d %s";
-        List<Course> allCourses = courseDao.getAll();
-        allCourses.stream().sorted(Comparator.comparing(Course::getId))
-                .map(c -> String.format(formatting, c.getId(), c.getName())).forEach(System.out::println);
-
-        System.out.print("Type course number:");
-        int courseId = scanner.nextInt();
-        scanner.nextLine();
-        if (allCourses.stream().anyMatch(c -> c.getId() == courseId)) {
-            List<Student> studentsWithCourses = studentDao.getAll().stream().map(s -> {
-                s.setCourses(courseDao.getByStudentId(s.getId()));
-                return s;
-            }).collect(Collectors.toList());
-
-            studentsWithCourses.stream().filter(s -> s.getCourses().stream().anyMatch(c -> c.getId() == courseId))
-                    .map(s -> s.getFirstName() + " " + s.getLastName()).forEach(System.out::println);
-        } else {
-            System.out.printf(NO_COURSE_PATTERN, courseId);
-        }
-    }
-
     public void addStudent() {
-        Student student = new Student();
-
         System.out.println("Type first name of a student:");
         String firstName = scanner.nextLine();
-        student.setFirstName(firstName);
-
         System.out.println("Type last name of a student:");
         String lastName = scanner.nextLine();
-        student.setLastName(lastName);
 
-        studentDao.create(student);
-        System.out.println(
-                "Student " + student.getFirstName() + " " + student.getLastName() + " was successfully added.");
+        boolean isAdded = studentService.addStudent(firstName, lastName);
+
+        if (isAdded) {
+            System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
+        } else {
+            System.out.println("Student wasn't added. Some problem occured.");
+        }
     }
-
+    
     public void deleteStudentById() {
-        List<Student> students = studentDao.getAll();
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
-        Student studentToDelete = students.stream().filter(s -> s.getId() == studentId).findAny().orElse(null);
+
+        Student studentToDelete = studentService.checkIfExistById(studentId);
         if (studentToDelete != null) {
             String question = String.format("Are you sure that you want remove %d %s %s?  (y/n)%s",
-                    studentToDelete.getId(), studentToDelete.getFirstName(), studentToDelete.getLastName(), NEW_LINE);
+                    studentToDelete.getId(), studentToDelete.getFirstName(), studentToDelete.getLastName(),
+                    NEW_LINE);
             System.out.println(question);
             String answer = scanner.next();
             if (answer.equals("y") || answer.equals("Y")) {
-                studentDao.delete(studentToDelete);
-                System.out.println("Student was successfully deleted.");
+                boolean isDeleted = studentService.deleteStudentById(studentId);
+                if (isDeleted) {
+                    System.out.println("Student was successfully deleted.");
+                }
             }
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
     }
+    
+    public void getStudentsWithCourse() {
+        String formatting = "%d %s";
+        List<Course> allCourses = courseService.getAllCourses();
+        String coursesOrderedById = allCourses.stream().sorted(Comparator.comparing(Course::getId))
+                .map(c -> String.format(formatting, c.getId(), c.getName())).collect(Collectors.joining());
+        System.out.println(coursesOrderedById);
+        System.out.print("Type course number:");
+        
+        int courseId = scanner.nextInt();
+        scanner.nextLine();
+        Optional<Course> checkedCourse = allCourses.stream().filter(c -> c.getId() == courseId).findAny();
+        if (!checkedCourse.isEmpty()) {
+            List<Student> students = studentService.getStudentsByCourse(checkedCourse.get());
+               
+            students.stream().map(s -> s.getFirstName() + " " + s.getLastName()).forEach(System.out::println);
+        } else {
+            System.out.printf(NO_COURSE_PATTERN, courseId);
+        }
+    }
 
-    public void addStudentCourse() throws SQLException {
+    public void addStudentCourse(){
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
-        Student student = studentDao.getAll().stream().filter(s -> s.getId() == studentId).findAny().orElse(null);
+        scanner.nextLine();
+        
+        Student student = studentService.getById(studentId);
 
         if (student != null) {
-            List<Course> frequentedAlready = courseDao.getByStudentId(studentId);
+            List<Course> frequentedAlready = courseService.getByStudentId(studentId);
             System.out.println(student.getFirstName() + " " + student.getLastName() + " frequented:"
                     + frequentedAlready.stream().map(c -> c.getId() + c.getName() + " ").collect(Collectors.joining()));
             System.out.println("You can insert one of these:");
-            List<Course> allCourses = courseDao.getAll();
+            
+            List<Course> allCourses = courseService.getAllCourses();
+            
             allCourses.stream().filter(c -> !frequentedAlready.contains(c))
                     .sorted(Comparator.comparingInt(Course::getId)).map(c -> c.getId() + ". " + c.getName())
                     .forEach(System.out::println);
             int courseId = scanner.nextInt();
+            scanner.nextLine();
+            
             Course course = allCourses.stream().filter(c -> c.getId() == courseId).findAny().orElse(null);
             if (course != null) {
-                studentDao.addStudentCourses(studentId, courseId);
-                System.out.println("student was added to course with success.");
+                boolean isAdded = studentService.addStudentCourses(studentId, courseId);
+                if(isAdded) {
+                    System.out.println("student was added to course with success.");
+                } else {
+                    System.out.println("An error occured while adding course to student.");
+                }
             } else {
                 System.out.printf(NO_COURSE_PATTERN, courseId);
             }
@@ -161,16 +172,17 @@ public class Menu {
     public void deleteStudentCourse() throws SQLException {
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
-        Student student = studentDao.getAll().stream().filter(s -> s.getId() == studentId).findAny().orElse(null);
+        
+        Student student = studentService.checkIfExistById(studentId);
         if (student != null) {
-            List<Course> coursesOfStudent = courseDao.getByStudentId(studentId);
+            List<Course> coursesOfStudent = courseService.getByStudentId(studentId);
 
             System.out.println("Already frequented:");
             coursesOfStudent.stream().map(c -> c.getId() + ". " + c.getName() + NEW_LINE).forEach(System.out::println);
 
             System.out.println("Which one should be removed?");
             int courseId = scanner.nextInt();
-            studentDao.removeStudentFromCourse(studentId, courseId);
+            studentService.removeStudentFromCourse(studentId, courseId);
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
