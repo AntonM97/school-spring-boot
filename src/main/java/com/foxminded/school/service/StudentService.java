@@ -33,7 +33,7 @@ public class StudentService {
         return studentDao.getById(id);
     }
     
-    public List<Student> getStudentByCourse(Course course){
+    public List<Student> getStudentsByCourse(Course course){
         return studentDao.getByCourseId(course.getId());
     }
     
