@@ -17,11 +17,13 @@ public class JdbcGroupDao implements GroupDao {
 
     private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
     private static final String QUERY_ALL = "SELECT * FROM groups";
+    private static final String QUERY_BY_NAME = "SELECT * FROM groups WHERE group_name = ?";
     private static final String QUERY_BY_ID = "SELECT * FROM groups WHERE group_id=?";
     private static final String GROUP_UPDATE = "UPDATE groups SET group_name = ? WHERE group_id = ?";
     private static final String GROUP_DELETE = "DELETE FROM groups WHERE group_id=?";
     private static final String GET_GROUP_SMALLER_THAN = "SELECT g.group_id, g.group_name, COUNT(s.student_id) "
             + "FROM groups g LEFT JOIN students s ON g.group_id=s.group_id GROUP BY g.group_id HAVING COUNT(s.student_id)<=?";
+    private static final String COUNT_ROWS = "SELECT COUNT(*) FROM groups";
 
     private JdbcTemplate jdbcTemplate;
 
@@ -71,5 +73,15 @@ public class JdbcGroupDao implements GroupDao {
     @Override
     public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity) {
         return jdbcTemplate.query(GET_GROUP_SMALLER_THAN, groupRowMapper, studentsQuantity);
+    }
+
+    @Override
+    public int countRowsInTable() {
+        return jdbcTemplate.queryForObject(COUNT_ROWS, Integer.class);
+    }
+
+    @Override
+    public Group getByName(String name) {
+        return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
     }
 }

@@ -15,7 +15,7 @@ import com.foxminded.school.model.Course;
 @Repository
 public class JdbcCourseDao implements CourseDao {
 
-    public static final String FIND_BY_NAME = "SELECT * FROM courses WHERE course_name = ?";
+    private static final String QUERY_BY_NAME = "SELECT * FROM courses WHERE course_name = ?";
     private static final String QUERY_ALL = "SELECT * FROM courses";
     private static final String QUERY_BY_ID = "SELECT * FROM courses WHERE course_id=?";
     private static final String ADD_COURSE = "INSERT INTO courses (course_name, course_description) VALUES (?, ?)";
@@ -23,6 +23,7 @@ public class JdbcCourseDao implements CourseDao {
     private static final String COURSE_DELETE_BY_ID = "DELETE FROM courses WHERE course_id=?";
     private static final String QUERY_COURSES_OF_STUDENT = "SELECT * FROM  courses LEFT JOIN students_courses ON "
             + "courses.course_id = students_courses.course_id WHERE students_courses.student_id = ?";
+    private static final String COUNT_ROWS = "SELECT COUNT(*) FROM courses";
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -74,5 +75,15 @@ public class JdbcCourseDao implements CourseDao {
     @Override
     public Course getById(int id) {
         return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
+    }
+
+    @Override
+    public Course getByName(String name) {
+        return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
+    }
+
+    @Override
+    public int countRowsInTable() {
+        return jdbcTemplate.queryForObject(COUNT_ROWS, Integer.class);
     }
 }

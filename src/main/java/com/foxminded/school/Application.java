@@ -4,18 +4,27 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 import org.springframework.boot.ApplicationRunner;
 
-import com.foxminded.school.service.Generator;
+import com.foxminded.school.service.CourseService;
 import com.foxminded.school.service.GeneratorService;
+import com.foxminded.school.service.GroupService;
+import com.foxminded.school.service.StudentService;
 
 @Component
 public class Application implements ApplicationRunner {
 
     private Menu menu;
-    private Generator generator;
+    private GeneratorService generator;
+    private StudentService studentService;
+    private GroupService groupService;
+    private CourseService courseService;
 
-    public Application(Menu menu, Generator generator) {
+    public Application(Menu menu, GeneratorService generator, StudentService studentService, GroupService groupService,
+            CourseService courseService) {
         this.menu = menu;
         this.generator = generator;
+        this.studentService = studentService;
+        this.groupService = groupService;
+        this.courseService = courseService;
     }
 
     @Override
@@ -35,6 +44,6 @@ public class Application implements ApplicationRunner {
     }
 
     private boolean isDatabaseEmpty() {
-        return false;// TODO finish method
+        return studentService.tableIsEmpty() && groupService.tableIsEmpty() && courseService.tableIsEmpty();
     }
 }

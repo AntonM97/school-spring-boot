@@ -19,6 +19,7 @@ public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
     private static final String QUERY_BY_ID = "SELECT * FROM students WHERE student_id=?";
+    private static final String QUERY_BY_NAME = "SELECT * FROM students WHERE first_name=?, last_name = ?";
     private static final String QUERY_BY_COURSE_ID = "SELECT s.student_id, s.group_id, s.first_name, s.last_name FROM students s "
             + "JOIN students_courses sc ON s.student_id = sc.student_id WHERE sc.course_id = ?";
     private static final String STUDENT_INSERTION = "INSERT INTO students (first_name, last_name, group_id) VALUES (?, ?, ?)";
@@ -26,6 +27,7 @@ public class JdbcStudentDao implements StudentDao {
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
     private static final String INSERT_STUDENTS_COURSES = "INSERT INTO students_courses (student_id, course_id) VALUES (?, ?)";
     private static final String REMOVE_STUDENT_FROM_COURSE = "DELETE FROM students_courses WHERE student_id = ? AND course_id = ?";
+    private static final String COUNT_ROWS = "SELECT COUNT(*) FROM students";
 
     private JdbcTemplate jdbcTemplate;
     private GroupDao groupDao;
@@ -113,5 +115,15 @@ public class JdbcStudentDao implements StudentDao {
     @Override
     public void removeStudentFromCourse(int studentId, int courseId) {
         jdbcTemplate.update(REMOVE_STUDENT_FROM_COURSE, studentId, courseId);
+    }
+
+    @Override
+    public int countRowsInTable() {
+        return jdbcTemplate.queryForObject(COUNT_ROWS, Integer.class);
+    }
+
+    @Override
+    public Student getByName(String name, String surname) {
+        return jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
     }
 }

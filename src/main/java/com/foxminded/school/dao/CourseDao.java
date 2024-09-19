@@ -7,4 +7,6 @@ import com.foxminded.school.model.Course;
 public interface CourseDao extends GenericDao<Course> {
 
     List<Course> getByStudentId(int studentId);
+    
+    Course getByName(String name);
 }

@@ -15,7 +15,6 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 import java.util.Arrays;
 import java.util.List;
 
-import com.foxminded.school.dao.jdbc.JdbcCourseDao;
 import com.foxminded.school.model.Course;
 
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
