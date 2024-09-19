@@ -11,14 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.ContextConfiguration;
 
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
 @SpringBootTest(classes = { StudentServiceImpl.class })
-@ContextConfiguration(classes = ServiceTestConfiguration.class)
 class StudentServiceImplTest {
 
     @MockBean
