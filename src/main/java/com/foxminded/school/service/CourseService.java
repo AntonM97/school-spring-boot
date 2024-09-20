@@ -34,8 +34,8 @@ public class CourseService {
         courseDao.delete(course);
     }
 
-    public List<Course> getByStudentId(int id) {
-        return courseDao.getByStudentId(id);
+    public List<Course> getByStudentId(int studentId) {
+        return courseDao.getByStudentId(studentId);
     }
 
     public boolean tableIsEmpty() {
