@@ -10,8 +10,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.foxminded.school.dao.GroupDao;
 
-@SpringBootTest(classes = { GroupServiceImpl.class })
-class GroupServiceImplTest {
+@SpringBootTest(classes = { GroupService.class })
+class GroupServiceTest {
     
     @MockBean
     private GroupDao groupDao;
@@ -21,7 +21,7 @@ class GroupServiceImplTest {
     
     @BeforeEach
     private void setUp() {
-        groupService = new GroupServiceImpl(groupDao);
+        groupService = new GroupService(groupDao);
     }
 
     @Test

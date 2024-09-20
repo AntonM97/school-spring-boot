@@ -10,14 +10,14 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.model.Course;
 
-@SpringBootTest(classes = { CourseServiceImpl.class })
-class CourseServiceImplTest {
+@SpringBootTest(classes = { CourseService.class })
+class CourseServiceTest {
 
     @MockBean
     private CourseDao courseDao;
 
     @Autowired
-    private CourseServiceImpl courseService;
+    private CourseService courseService;
 
     @Test
     void getAllCourses() {

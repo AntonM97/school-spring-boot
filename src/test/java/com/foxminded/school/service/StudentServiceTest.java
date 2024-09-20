@@ -16,8 +16,8 @@ import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
-@SpringBootTest(classes = { StudentServiceImpl.class })
-class StudentServiceImplTest {
+@SpringBootTest(classes = { StudentService.class })
+class StudentServiceTest {
 
     @MockBean
     private StudentDao studentDao;

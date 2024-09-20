@@ -11,8 +11,8 @@ import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.dao.StudentDao;
 
-@SpringBootTest(classes = GeneratorServiceImpl.class)
-class GeneratorServiceImplTest {
+@SpringBootTest(classes = GeneratorService.class)
+class GeneratorServiceTest {
 
     @MockBean
     CourseDao courseDao;
@@ -22,10 +22,10 @@ class GeneratorServiceImplTest {
     StudentDao studentDao;
     @MockBean
     RandomGenerator randomGenerator;
-    
+
     @Autowired
     GeneratorService generatorService;
-    
+
     @Test
     void generate() {
         int groupsQ = 10;
@@ -34,11 +34,10 @@ class GeneratorServiceImplTest {
         int maxGroupSize = 30;
         int courseQuantity = 10;
         int maxCoursePerStudent = 3;
-        
-        generatorService.generate(groupsQ, studentsQ, minGroupSize, 
-                maxGroupSize, courseQuantity, maxCoursePerStudent);
-        
-        //verify(courseDao).create(); TODO
+
+        generatorService.generate(groupsQ, studentsQ, minGroupSize, maxGroupSize, courseQuantity, maxCoursePerStudent);
+
+        // verify(courseDao).create(); TODO
     }
 
 }

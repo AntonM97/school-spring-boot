@@ -2,21 +2,47 @@ package com.foxminded.school.service;
 
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
+import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
-public interface GroupService {
+@Service
+public class GroupService {
 
-    List<Group> getAll();
-    
-    Group getById(int id);
-    
-    void create(Group group);
-    
-    void update(Group group);
-    
-    void delete(Group group);
-    
-    List<Group> getGroupSmallerThan(int groupSize);
-    
-    boolean tableIsEmpty();
+    private GroupDao groupDao;
+
+    public GroupService(GroupDao groupDao) {
+        this.groupDao = groupDao;
+    }
+
+    public List<Group> getAll() {
+        return groupDao.getAll();
+    }
+
+    public Group getById(int id) {
+        return groupDao.getById(id);
+    }
+
+    public void create(Group group) {
+        if (groupDao.getByName(group.getName()) == null) {
+            groupDao.create(group);
+        }
+    }
+
+    public void update(Group group) {
+        groupDao.update(group);
+    }
+
+    public void delete(Group group) {
+        groupDao.delete(group);
+    }
+
+    public List<Group> getGroupSmallerThan(int groupSize) {
+        return groupDao.getGroupSmallerThanOrEqual(groupSize);
+    }
+
+    public boolean tableIsEmpty() {
+        return groupDao.countRowsInTable() <= 0;
+    }
 }
