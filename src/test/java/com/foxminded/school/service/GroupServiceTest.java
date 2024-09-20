@@ -4,23 +4,17 @@ import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.foxminded.school.dao.GroupDao;
 
-@SpringBootTest(classes = { GroupService.class })
 class GroupServiceTest {
     
-    @MockBean
     private GroupDao groupDao;
-    
-    @Autowired
     private GroupService groupService;
     
     @BeforeEach
     private void setUp() {
+        groupDao = mock(GroupDao.class);
         groupService = new GroupService(groupDao);
     }
 

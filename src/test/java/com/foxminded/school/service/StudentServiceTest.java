@@ -6,24 +6,23 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 
-
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
-@SpringBootTest(classes = { StudentService.class })
 class StudentServiceTest {
 
-    @MockBean
     private StudentDao studentDao;
-    
-    @Autowired
     private StudentService studentService;
+    
+    @BeforeEach
+    private void setUp() {
+        studentDao = mock(StudentDao.class);
+        studentService = new StudentService(studentDao);
+    }
 
     @Test
     void addStudent() {

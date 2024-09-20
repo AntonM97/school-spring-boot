@@ -11,19 +11,13 @@ import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.dao.StudentDao;
 
-@SpringBootTest(classes = GeneratorService.class)
 class GeneratorServiceTest {
 
-    @MockBean
     CourseDao courseDao;
-    @MockBean
     GroupDao groupDao;
-    @MockBean
     StudentDao studentDao;
-    @MockBean
     RandomGenerator randomGenerator;
 
-    @Autowired
     GeneratorService generatorService;
 
     @Test

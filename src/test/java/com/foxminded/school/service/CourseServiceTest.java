@@ -2,22 +2,22 @@ package com.foxminded.school.service;
 
 import static org.mockito.Mockito.*;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.model.Course;
 
-@SpringBootTest(classes = { CourseService.class })
 class CourseServiceTest {
 
-    @MockBean
     private CourseDao courseDao;
-
-    @Autowired
     private CourseService courseService;
+
+    @BeforeEach
+    private void setUp() {
+        courseDao = mock(CourseDao.class);
+        courseService = new CourseService(courseDao);
+    }
 
     @Test
     void getAllCourses() {
@@ -58,5 +58,4 @@ class CourseServiceTest {
         courseService.tableIsEmpty();
         verify(courseDao).countRowsInTable();
     }
-
 }
