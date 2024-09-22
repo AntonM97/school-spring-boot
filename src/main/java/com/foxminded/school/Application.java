@@ -4,27 +4,27 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 import org.springframework.boot.ApplicationRunner;
 
-import com.foxminded.school.service.CourseService;
+import com.foxminded.school.dao.CourseDao;
+import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.service.GeneratorService;
-import com.foxminded.school.service.GroupService;
-import com.foxminded.school.service.StudentService;
 
 @Component
 public class Application implements ApplicationRunner {
 
     private Menu menu;
     private GeneratorService generator;
-    private StudentService studentService;
-    private GroupService groupService;
-    private CourseService courseService;
+    private StudentDao studentDao;
+    private GroupDao groupDao;
+    private CourseDao courseDao;
 
-    public Application(Menu menu, GeneratorService generator, StudentService studentService, GroupService groupService,
-            CourseService courseService) {
+    public Application(Menu menu, GeneratorService generator, StudentDao studentDao, GroupDao groupDao,
+            CourseDao courseDao) {
         this.menu = menu;
         this.generator = generator;
-        this.studentService = studentService;
-        this.groupService = groupService;
-        this.courseService = courseService;
+        this.studentDao = studentDao;
+        this.groupDao = groupDao;
+        this.courseDao = courseDao;
     }
 
     @Override
@@ -44,6 +44,6 @@ public class Application implements ApplicationRunner {
     }
 
     private boolean isDatabaseEmpty() {
-        return studentService.tableIsEmpty() && groupService.tableIsEmpty() && courseService.tableIsEmpty();
+        return studentDao.countRowsInTable() == 0 && groupDao.countRowsInTable() == 0 && courseDao.countRowsInTable() == 0;
     }
 }

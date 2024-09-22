@@ -48,8 +48,4 @@ public class StudentService {
     public void removeStudentFromCourse(int studentId, int courseId) {
         studentDao.removeStudentFromCourse(studentId, courseId);
     }
-
-    public boolean tableIsEmpty() {
-        return studentDao.countRowsInTable() <= 0;
-    }
 }

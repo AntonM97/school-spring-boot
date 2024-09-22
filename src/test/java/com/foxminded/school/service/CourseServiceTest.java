@@ -52,10 +52,4 @@ class CourseServiceTest {
         courseService.getByStudentId(1);
         verify(courseDao).getByStudentId(1);
     }
-
-    @Test
-    void tableIsEmpty() {
-        courseService.tableIsEmpty();
-        verify(courseDao).countRowsInTable();
-    }
 }

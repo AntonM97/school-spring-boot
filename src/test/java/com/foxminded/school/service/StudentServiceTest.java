@@ -81,10 +81,4 @@ class StudentServiceTest {
         studentService.removeStudentFromCourse(1, 1);
         verify(studentDao).removeStudentFromCourse(1, 1);
     }
-
-    @Test
-    void tableIsEmpty() {
-        studentService.tableIsEmpty();
-        verify(studentDao).countRowsInTable();
-    }
 }

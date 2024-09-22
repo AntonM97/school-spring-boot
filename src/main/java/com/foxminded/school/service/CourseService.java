@@ -37,8 +37,4 @@ public class CourseService {
     public List<Course> getByStudentId(int studentId) {
         return courseDao.getByStudentId(studentId);
     }
-
-    public boolean tableIsEmpty() {
-        return courseDao.countRowsInTable() <= 0;
-    }
 }

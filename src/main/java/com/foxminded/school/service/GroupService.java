@@ -41,8 +41,4 @@ public class GroupService {
     public List<Group> getGroupSmallerThan(int groupSize) {
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
-
-    public boolean tableIsEmpty() {
-        return groupDao.countRowsInTable() <= 0;
-    }
 }

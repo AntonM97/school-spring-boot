@@ -35,10 +35,4 @@ class GroupServiceTest {
         groupService.getGroupSmallerThan(20);
         verify(groupDao).getGroupSmallerThanOrEqual(20);
     }
-    
-    @Test
-    void tableIsEmpty() {
-        groupService.tableIsEmpty();
-        verify(groupDao).countRowsInTable();
-    }
 }
