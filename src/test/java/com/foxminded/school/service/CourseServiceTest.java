@@ -25,21 +25,21 @@ class CourseServiceTest {
 
     @Test
     void getAllCourses() {
-        //given
+        // given
         List<Course> expected = new ArrayList<Course>();
         when(courseDao.getAll()).thenReturn(expected);
-        
+
         List<Course> actual = courseService.getAllCourses();
-        
+
         assertEquals(expected, actual);
     }
 
     @Test
     void create_shouldCheckIfNotExistAlready_whenAddsNewCourse() {
         Course course = new Course("CS");
-                
+
         courseService.create(course);
-        
+
         verify(courseDao).getByName("CS");
         verify(courseDao).create(course);
     }
@@ -47,25 +47,25 @@ class CourseServiceTest {
     @Test
     void update() {
         Course course = new Course(1, "CS");
-        
+
         courseService.update(course);
-        
+
         verify(courseDao).update(course);
     }
 
     @Test
     void delete() {
         Course course = new Course(1, "CS");
-        
+
         courseService.delete(course);
-        
+
         verify(courseDao).delete(course);
     }
 
     @Test
     void getByStudentId() {
         courseService.getByStudentId(1);
-        
+
         verify(courseDao).getByStudentId(1);
     }
 }

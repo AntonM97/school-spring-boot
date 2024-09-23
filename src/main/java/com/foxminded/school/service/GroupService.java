@@ -31,7 +31,7 @@ public class GroupService {
     }
 
     public void update(Group group) {
-        if(isUnique(group)) {
+        if (isUnique(group)) {
             groupDao.update(group);
         }
     }
@@ -43,7 +43,7 @@ public class GroupService {
     public List<Group> getGroupSmallerThan(int groupSize) {
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
-    
+
     public boolean isUnique(Group group) {
         return groupDao.getByName(group.getName()) == null;
     }

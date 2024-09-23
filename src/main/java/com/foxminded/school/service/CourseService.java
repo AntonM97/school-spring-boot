@@ -39,7 +39,7 @@ public class CourseService {
     public List<Course> getByStudentId(int studentId) {
         return courseDao.getByStudentId(studentId);
     }
-    
+
     public boolean isUnique(Course course) {
         return courseDao.getByName(course.getName()) == null;
     }

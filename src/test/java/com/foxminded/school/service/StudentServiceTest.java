@@ -17,20 +17,20 @@ class StudentServiceTest {
 
     private StudentDao studentDao;
     private StudentService studentService;
-    
+
     @BeforeEach
     private void setUp() {
         studentDao = mock(StudentDao.class);
         studentService = new StudentService(studentDao);
     }
-    
+
     @Test
     void getAll() {
         List<Student> expected = new ArrayList<>();
         when(studentDao.getAll()).thenReturn(expected);
-        
+
         List<Student> actual = studentService.getAll();
-        
+
         assertEquals(expected, actual);
     }
 
@@ -39,9 +39,9 @@ class StudentServiceTest {
         Student expected = new Student(1, "A", "B");
         Student student = new Student("A", "B");
         when(studentDao.create(student)).thenReturn(expected);
-        
+
         boolean actual = studentService.addStudent("A", "B");
-        
+
         verify(studentDao).create(student);
         assertTrue(actual);
     }
@@ -49,14 +49,14 @@ class StudentServiceTest {
     @Test
     void deleteStudentById() {
         studentService.deleteStudentById(1);
-        
+
         verify(studentDao).deleteById(1);
     }
 
     @Test
     void checkIfExistById() {
         studentService.checkIfExistById(1);
-        
+
         verify(studentDao).getById(1);
     }
 
