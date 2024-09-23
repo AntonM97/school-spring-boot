@@ -23,14 +23,27 @@ class StudentServiceTest {
         studentDao = mock(StudentDao.class);
         studentService = new StudentService(studentDao);
     }
+    
+    @Test
+    void getAll() {
+        List<Student> expected = new ArrayList<>();
+        when(studentDao.getAll()).thenReturn(expected);
+        
+        List<Student> actual = studentService.getAll();
+        
+        assertEquals(expected, actual);
+    }
 
     @Test
     void addStudent() {
+        Student expected = new Student(1, "A", "B");
         Student student = new Student("A", "B");
+        when(studentDao.create(student)).thenReturn(expected);
         
-        studentService.addStudent("A", "B");
+        boolean actual = studentService.addStudent("A", "B");
         
         verify(studentDao).create(student);
+        assertTrue(actual);
     }
 
     @Test

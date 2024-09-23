@@ -64,7 +64,7 @@ class JdbcCourseDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void create_shouldAddCoursesWithoutDescription() {
+    void create_shouldAddCoursesEvenWithoutDescription() {
         int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
         Course course = new Course();
         course.setName("C3");

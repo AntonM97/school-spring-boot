@@ -16,6 +16,10 @@ public class StudentService {
     public StudentService(StudentDao studentDao) {
         this.studentDao = studentDao;
     }
+    
+    public List<Student> getAll(){
+        return studentDao.getAll();
+    }
 
     public boolean addStudent(String firstName, String lastName) {
         Student student = new Student(firstName, lastName);

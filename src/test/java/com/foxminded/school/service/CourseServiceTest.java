@@ -36,8 +36,8 @@ class CourseServiceTest {
 
     @Test
     void create_shouldCheckIfNotExistAlready_whenAddsNewCourse() {
-        Course course = new Course(1, "CS");
-        
+        Course course = new Course("CS");
+                
         courseService.create(course);
         
         verify(courseDao).getByName("CS");
