@@ -27,19 +27,23 @@ class StudentServiceTest {
     @Test
     void addStudent() {
         Student student = new Student("A", "B");
+        
         studentService.addStudent("A", "B");
+        
         verify(studentDao).create(student);
     }
 
     @Test
     void deleteStudentById() {
         studentService.deleteStudentById(1);
+        
         verify(studentDao).deleteById(1);
     }
 
     @Test
     void checkIfExistById() {
         studentService.checkIfExistById(1);
+        
         verify(studentDao).getById(1);
     }
 
