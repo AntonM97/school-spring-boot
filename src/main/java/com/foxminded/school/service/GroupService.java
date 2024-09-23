@@ -25,13 +25,15 @@ public class GroupService {
     }
 
     public void create(Group group) {
-        if (groupDao.getByName(group.getName()) == null) {
+        if (isUnique(group)) {
             groupDao.create(group);
         }
     }
 
     public void update(Group group) {
-        groupDao.update(group);
+        if(isUnique(group)) {
+            groupDao.update(group);
+        }
     }
 
     public void delete(Group group) {
@@ -40,5 +42,9 @@ public class GroupService {
 
     public List<Group> getGroupSmallerThan(int groupSize) {
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
+    }
+    
+    public boolean isUnique(Group group) {
+        return groupDao.getByName(group.getName()) == null;
     }
 }

@@ -21,13 +21,15 @@ public class CourseService {
     }
 
     public void create(Course course) {
-        if (courseDao.getByName(course.getName()) == null) {
+        if (isUnique(course)) {
             courseDao.create(course);
         }
     }
 
     public void update(Course course) {
-        courseDao.update(course);
+        if (isUnique(course)) {
+            courseDao.update(course);
+        }
     }
 
     public void delete(Course course) {
@@ -36,5 +38,9 @@ public class CourseService {
 
     public List<Course> getByStudentId(int studentId) {
         return courseDao.getByStudentId(studentId);
+    }
+    
+    public boolean isUnique(Course course) {
+        return courseDao.getByName(course.getName()) == null;
     }
 }

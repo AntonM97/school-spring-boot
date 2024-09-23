@@ -23,8 +23,18 @@ public class StudentService {
 
     public boolean addStudent(String firstName, String lastName) {
         Student student = new Student(firstName, lastName);
-        studentDao.create(student);
-        return student.getId() != 0;
+        if(isUnique(student)) {
+            studentDao.create(student);
+            return student.getId() != 0;
+        }else {
+            return false;
+        }
+    }
+    
+    public void update(Student student) {
+        if(isUnique(student)) {
+            studentDao.update(student);
+        }
     }
 
     public boolean deleteStudentById(int id) {
@@ -51,5 +61,9 @@ public class StudentService {
 
     public void removeStudentFromCourse(int studentId, int courseId) {
         studentDao.removeStudentFromCourse(studentId, courseId);
+    }
+    
+    public boolean isUnique(Student student) {
+        return studentDao.getByName(student.getFirstName(), student.getLastName()) == null;
     }
 }
