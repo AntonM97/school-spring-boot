@@ -8,7 +8,7 @@ public interface GenericDao<T> {
 
     List<T> getAll();
 
-    void create(T type);
+    T create(T type);
 
     void update(T type);
 

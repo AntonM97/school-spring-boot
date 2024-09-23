@@ -64,7 +64,7 @@ public class JdbcStudentDao implements StudentDao {
     }
 
     @Override
-    public void create(Student student) {
+    public Student create(Student student) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(STUDENT_INSERTION, new String[] { "student_id" });
@@ -79,6 +79,7 @@ public class JdbcStudentDao implements StudentDao {
         }, keyHolder);
 
         student.setId(keyHolder.getKey().intValue());
+        return student;
     }
 
     @Override

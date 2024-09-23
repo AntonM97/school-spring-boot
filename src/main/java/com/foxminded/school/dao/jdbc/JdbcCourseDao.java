@@ -45,7 +45,7 @@ public class JdbcCourseDao implements CourseDao {
     }
 
     @Override
-    public void create(Course course) {
+    public Course create(Course course) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(ADD_COURSE, new String[] { "course_id" });
@@ -55,6 +55,7 @@ public class JdbcCourseDao implements CourseDao {
         }, keyHolder);
 
         course.setId(keyHolder.getKey().intValue());
+        return course;
     }
 
     @Override
