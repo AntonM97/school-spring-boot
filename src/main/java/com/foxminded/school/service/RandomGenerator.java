@@ -36,7 +36,7 @@ public class RandomGenerator {
             student.setFirstName(firstNames.get(random.nextInt(firstNames.size())));
             student.setLastName(lastNames.get(random.nextInt(lastNames.size())));
             return student;
-        }).limit(quantity).collect(Collectors.toList());
+        }).limit(quantity).toList();
     }
 
     public List<Course> generateCourses(List<String> courseName) {
@@ -46,10 +46,10 @@ public class RandomGenerator {
             course.setName(lines[0]);
             course.setDescription(lines[1]);
             return course;
-        }).collect(Collectors.toList());
+        }).toList();
     }
 
-    public void addStudentsToGroups(List<Group> groups, List<Student> students, int min, int max) {
+    public List<Group> addStudentsToGroups(List<Group> groups, List<Student> students, int min, int max) {
         students.forEach(s -> {
             int randomGroupIndex = random.nextInt(groups.size());
             Group g = groups.get(randomGroupIndex);
@@ -68,6 +68,8 @@ public class RandomGenerator {
                 g.getStudents().clear();
             }
         }
+        
+        return groups;
     }
 
     public List<Student> addCoursesToStudents(List<Student> students, List<Course> courses, int maxCoursesQuantity) {
@@ -84,6 +86,6 @@ public class RandomGenerator {
             }
             student.setCourses(selectedCourses);
             return student;
-        }).collect(Collectors.toList());
+        }).toList();
     }
 }

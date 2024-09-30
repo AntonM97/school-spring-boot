@@ -91,4 +91,11 @@ public class Student {
         return id == other.id && firstName.equals(other.firstName) && lastName.equals(other.lastName);
     }
 
+    @Override
+    public String toString() {
+        return "Student [id=" + id + ", firstName=" + firstName + ", lastName=" + lastName + ", group=" + group
+                + ", courses=" + courses + "]";
+    }
+
+    
 }

@@ -10,7 +10,7 @@ public class Course {
 
     public Course() {
     }
-    
+
     public Course(String name) {
         this.name = name;
     }
@@ -65,6 +65,11 @@ public class Course {
             return false;
         Course other = (Course) obj;
         return Objects.equals(description, other.description) || id == other.id || name.equals(other.name);
+    }
+
+    @Override
+    public String toString() {
+        return "Course [id=" + id + ", name=" + name + ", description=" + description + "]";
     }
 
 }
