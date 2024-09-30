@@ -68,7 +68,7 @@ public class RandomGenerator {
                 g.getStudents().clear();
             }
         }
-        
+
         return groups;
     }
 
