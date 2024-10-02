@@ -6,22 +6,23 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
+@ExtendWith(MockitoExtension.class)
 class GroupServiceTest {
 
+    @Mock
     private GroupDao groupDao;
-    private GroupService groupService;
 
-    @BeforeEach
-    private void setUp() {
-        groupDao = mock(GroupDao.class);
-        groupService = new GroupService(groupDao);
-    }
+    @InjectMocks
+    private GroupService groupService;
 
     @Test
     void getAll() {
@@ -47,12 +48,11 @@ class GroupServiceTest {
 
     @Test
     void create() {
-        Group initial = new Group("CS-34");
-        Group expected = new Group(1, "CS-34");
+        Group group = new Group("CS-34");
 
-        groupService.create(initial);
+        groupService.create(group);
 
-        assertEquals(expected, initial);
+        verify(groupDao).create(group);
     }
 
     @Test

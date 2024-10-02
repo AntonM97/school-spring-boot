@@ -5,8 +5,11 @@ import static org.mockito.Mockito.*;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.ResourceFileReader;
 import com.foxminded.school.dao.CourseDao;
@@ -16,25 +19,22 @@ import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
+@ExtendWith(MockitoExtension.class)
 class GeneratorServiceTest {
 
+    @Mock
     CourseDao courseDao;
+    @Mock
     GroupDao groupDao;
+    @Mock
     StudentDao studentDao;
+    @Mock
     RandomGenerator randomGenerator;
+    @Mock
     ResourceFileReader reader;
 
+    @InjectMocks
     GeneratorService generatorService;
-
-    @BeforeEach
-    public void setUp() {
-        courseDao = mock(CourseDao.class);
-        groupDao = mock(GroupDao.class);
-        studentDao = mock(StudentDao.class);
-        randomGenerator = mock(RandomGenerator.class);
-        reader = mock(ResourceFileReader.class);
-        generatorService = new GeneratorService(reader, randomGenerator, studentDao, courseDao, groupDao);
-    }
 
     @Test
     void generate() {

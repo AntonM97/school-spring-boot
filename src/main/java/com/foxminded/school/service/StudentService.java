@@ -51,9 +51,8 @@ public class StudentService {
         return studentDao.getById(id);
     }
 
-    public boolean addStudentCourses(int studentId, int courseId) {
-        int affectedRows = studentDao.addStudentCourses(studentId, courseId);
-        return affectedRows > 0;
+    public void addStudentCourses(int studentId, int courseId) {
+        studentDao.addStudentCourses(studentId, courseId);
     }
 
     public void removeStudentFromCourse(int studentId, int courseId) {

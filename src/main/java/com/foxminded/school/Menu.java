@@ -28,7 +28,8 @@ public class Menu {
     private CourseService courseService;
     private Scanner scanner;
 
-    public Menu(GroupService groupService, StudentService studentService, CourseService courseService, Scanner scanner) {
+    public Menu(GroupService groupService, StudentService studentService, CourseService courseService,
+            Scanner scanner) {
         this.groupService = groupService;
         this.studentService = studentService;
         this.courseService = courseService;
@@ -63,7 +64,7 @@ public class Menu {
             input = scanner.nextLine();
         }
     }
-    
+
     public void findGroupSmallerThan() {
         System.out.println("Groups smaller than (or equal):");
         int maxGroupSize = scanner.nextInt();
@@ -84,7 +85,7 @@ public class Menu {
         studentService.addStudent(firstName, lastName);
         System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
     }
-    
+
     public void deleteStudentById() {
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
@@ -92,8 +93,7 @@ public class Menu {
         Student studentToDelete = studentService.checkIfExistById(studentId);
         if (studentToDelete != null) {
             String question = String.format("Are you sure that you want remove %d %s %s?  (y/n)%s",
-                    studentToDelete.getId(), studentToDelete.getFirstName(), studentToDelete.getLastName(),
-                    NEW_LINE);
+                    studentToDelete.getId(), studentToDelete.getFirstName(), studentToDelete.getLastName(), NEW_LINE);
             System.out.println(question);
             String answer = scanner.next();
             if (answer.equals("y") || answer.equals("Y")) {
@@ -106,7 +106,7 @@ public class Menu {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
     }
-    
+
     public void getStudentsWithCourse() {
         String formatting = "%d %s";
         List<Course> allCourses = courseService.getAllCourses();
@@ -114,24 +114,24 @@ public class Menu {
                 .map(c -> String.format(formatting, c.getId(), c.getName())).collect(Collectors.joining());
         System.out.println(coursesOrderedById);
         System.out.print("Type course number:");
-        
+
         int courseId = scanner.nextInt();
         scanner.nextLine();
         Optional<Course> checkedCourse = allCourses.stream().filter(c -> c.getId() == courseId).findAny();
         if (!checkedCourse.isEmpty()) {
             List<Student> students = studentService.getStudentsByCourse(checkedCourse.get());
-               
+
             students.stream().map(s -> s.getFirstName() + " " + s.getLastName()).forEach(System.out::println);
         } else {
             System.out.printf(NO_COURSE_PATTERN, courseId);
         }
     }
 
-    public void addStudentCourse(){
+    public void addStudentCourse() {
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
         scanner.nextLine();
-        
+
         Student student = studentService.getById(studentId);
 
         if (student != null) {
@@ -139,23 +139,19 @@ public class Menu {
             System.out.println(student.getFirstName() + " " + student.getLastName() + " frequented:"
                     + frequentedAlready.stream().map(c -> c.getId() + c.getName() + " ").collect(Collectors.joining()));
             System.out.println("You can insert one of these:");
-            
+
             List<Course> allCourses = courseService.getAllCourses();
-            
+
             allCourses.stream().filter(c -> !frequentedAlready.contains(c))
                     .sorted(Comparator.comparingInt(Course::getId)).map(c -> c.getId() + ". " + c.getName())
                     .forEach(System.out::println);
             int courseId = scanner.nextInt();
             scanner.nextLine();
-            
+
             Course course = allCourses.stream().filter(c -> c.getId() == courseId).findAny().orElse(null);
             if (course != null) {
-                boolean isAdded = studentService.addStudentCourses(studentId, courseId);
-                if(isAdded) {
-                    System.out.println("student was added to course with success.");
-                } else {
-                    System.out.println("An error occured while adding course to student.");
-                }
+                studentService.addStudentCourses(studentId, courseId);
+                System.out.println("student was added to course with success.");
             } else {
                 System.out.printf(NO_COURSE_PATTERN, courseId);
             }
@@ -167,7 +163,7 @@ public class Menu {
     public void deleteStudentCourse() throws SQLException {
         System.out.print("Write id of a student:");
         int studentId = scanner.nextInt();
-        
+
         Student student = studentService.checkIfExistById(studentId);
         if (student != null) {
             List<Course> coursesOfStudent = courseService.getByStudentId(studentId);

@@ -6,23 +6,24 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
+@ExtendWith(MockitoExtension.class)
 class StudentServiceTest {
 
+    @Mock
     private StudentDao studentDao;
-    private StudentService studentService;
 
-    @BeforeEach
-    private void setUp() {
-        studentDao = mock(StudentDao.class);
-        studentService = new StudentService(studentDao);
-    }
+    @InjectMocks
+    StudentService studentService;
 
     @Test
     void getAll() {
@@ -85,9 +86,9 @@ class StudentServiceTest {
     void addStudentCourses() {
         when(studentDao.addStudentCourses(1, 1)).thenReturn(1);
 
-        boolean isAdded = studentService.addStudentCourses(1, 1);
+        studentService.addStudentCourses(1, 1);
+
         verify(studentDao).addStudentCourses(1, 1);
-        assertTrue(isAdded);
     }
 
     @Test
