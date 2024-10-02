@@ -51,7 +51,7 @@ public class JdbcGroupDao implements GroupDao {
     }
 
     @Override
-    public Group create(Group group) {
+    public void create(Group group) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(GROUP_INSERTION, new String[] { "group_id" });
@@ -60,7 +60,6 @@ public class JdbcGroupDao implements GroupDao {
         }, keyHolder);
 
         group.setId(keyHolder.getKey().intValue());
-        return group;
     }
 
     @Override

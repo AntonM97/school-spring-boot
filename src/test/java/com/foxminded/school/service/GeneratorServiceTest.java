@@ -69,7 +69,6 @@ class GeneratorServiceTest {
         when(reader.readToList("courses.txt")).thenReturn(courseNames);
         when(randomGenerator.generateCourses(courseNames)).thenReturn(courses);
         when(randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize)).thenReturn(groups);
-        when(courseDao.create(course)).thenReturn(course);
         when(randomGenerator.addCoursesToStudents(students, courses, maxCoursePerStudent)).thenReturn(students);
 
         generatorService.generate(groupsQ, studentsQ, minGroupSize, maxGroupSize, courseQ, maxCoursePerStudent);

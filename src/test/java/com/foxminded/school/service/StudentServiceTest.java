@@ -36,14 +36,11 @@ class StudentServiceTest {
 
     @Test
     void addStudent() {
-        Student expected = new Student(1, "A", "B");
         Student student = new Student("A", "B");
-        when(studentDao.create(student)).thenReturn(expected);
 
-        boolean actual = studentService.addStudent("A", "B");
+        studentService.addStudent("A", "B");
 
         verify(studentDao).create(student);
-        assertTrue(actual);
     }
 
     @Test

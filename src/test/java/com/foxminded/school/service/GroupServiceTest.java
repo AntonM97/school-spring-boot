@@ -38,9 +38,9 @@ class GroupServiceTest {
     void getById() {
         Group expected = getGroup();
         when(groupDao.getById(1)).thenReturn(expected);
-        
+
         Group actual = groupService.getById(1);
-        
+
         verify(groupDao).getById(1);
         assertEquals(expected, actual);
     }
@@ -49,29 +49,27 @@ class GroupServiceTest {
     void create() {
         Group initial = new Group("CS-34");
         Group expected = new Group(1, "CS-34");
-        
-        //when(groupDao.create(initial)).
-        
+
         groupService.create(initial);
-        
+
         assertEquals(expected, initial);
     }
 
     @Test
     void update() {
         Group group = getGroup();
-        
+
         groupService.update(group);
-        
+
         verify(groupDao).update(group);
     }
 
     @Test
     void delete() {
         Group group = getGroup();
-        
+
         groupService.delete(group);
-        
+
         verify(groupDao).delete(group);
     }
 
@@ -80,7 +78,7 @@ class GroupServiceTest {
         groupService.getGroupSmallerThan(20);
         verify(groupDao).getGroupSmallerThanOrEqual(20);
     }
-    
+
     private Group getGroup() {
         return new Group(1, "CS-23");
     }
