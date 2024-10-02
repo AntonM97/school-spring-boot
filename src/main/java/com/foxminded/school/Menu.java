@@ -81,13 +81,8 @@ public class Menu {
         System.out.println("Type last name of a student:");
         String lastName = scanner.nextLine();
 
-        boolean isAdded = studentService.addStudent(firstName, lastName);
-
-        if (isAdded) {
-            System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
-        } else {
-            System.out.println("Student wasn't added. Some problem occured.");
-        }
+        studentService.addStudent(firstName, lastName);
+        System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
     }
     
     public void deleteStudentById() {

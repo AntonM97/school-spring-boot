@@ -21,13 +21,10 @@ public class StudentService {
         return studentDao.getAll();
     }
 
-    public boolean addStudent(String firstName, String lastName) {
+    public void addStudent(String firstName, String lastName) {
         Student student = new Student(firstName, lastName);
         if (isUnique(student)) {
             studentDao.create(student);
-            return student.getId() != 0;
-        } else {
-            return false;
         }
     }
 
