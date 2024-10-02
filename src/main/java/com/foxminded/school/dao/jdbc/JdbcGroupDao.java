@@ -25,7 +25,6 @@ public class JdbcGroupDao implements GroupDao {
     private static final String GET_GROUP_SMALLER_THAN = "SELECT g.group_id, g.group_name, COUNT(s.student_id) "
             + "FROM groups g LEFT JOIN students s ON g.group_id=s.group_id GROUP BY g.group_id HAVING COUNT(s.student_id)<=?";
     private static final String COUNT_ROWS = "SELECT COUNT(*) FROM groups";
-    private static final String ADD_STUDENTS_GROUPS = "UPDATE students SET group_id = ? WHERE student_id = ?";
 
     private JdbcTemplate jdbcTemplate;
 
@@ -85,14 +84,5 @@ public class JdbcGroupDao implements GroupDao {
     @Override
     public Group getByName(String name) {
         return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
-    }
-
-    @Override
-    public int addStudentToGroup(Student student) {
-        if (student.getGroup() != null) {
-            return jdbcTemplate.update(ADD_STUDENTS_GROUPS, student.getGroup().getId(), student.getId());
-        } else {
-            return 0;
-        }
     }
 }

@@ -76,7 +76,7 @@ class GeneratorServiceTest {
         verify(studentDao).create(student);
         verify(groupDao).create(group);
         verify(randomGenerator).addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
-        verify(groupDao).addStudentToGroup(student);
+        verify(studentDao).update(student);
         verify(courseDao).create(course);
         verify(randomGenerator).addCoursesToStudents(students, courses, maxCoursePerStudent);
         verify(studentDao).addStudentCourses(student.getId(), course.getId());
