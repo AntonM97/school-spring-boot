@@ -40,7 +40,7 @@ public class GroupService {
         groupDao.delete(group);
     }
 
-    public List<Group> getGroupSmallerThan(int groupSize) {
+    public List<Group> getGroupsSmallerThan(int groupSize) {
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
 

@@ -69,7 +69,7 @@ public class Menu {
         int maxGroupSize = scanner.nextInt();
         scanner.nextLine();
 
-        List<Group> groups = groupService.getGroupSmallerThan(maxGroupSize);
+        List<Group> groups = groupService.getGroupsSmallerThan(maxGroupSize);
 
         groups.stream().sorted(Comparator.comparing(Group::getId)).map(g -> g.getId() + " " + g.getName())
                 .forEach(System.out::println);

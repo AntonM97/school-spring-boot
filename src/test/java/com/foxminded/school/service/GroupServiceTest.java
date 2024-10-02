@@ -74,8 +74,8 @@ class GroupServiceTest {
     }
 
     @Test
-    void gerGroupSmallerThan() {
-        groupService.getGroupSmallerThan(20);
+    void gerGroupsSmallerThan() {
+        groupService.getGroupsSmallerThan(20);
         verify(groupDao).getGroupSmallerThanOrEqual(20);
     }
 
