@@ -28,6 +28,7 @@ class CourseServiceTest {
     void getAllCourses() {
         // given
         List<Course> expected = new ArrayList<Course>();
+        expected.add(new Course());
         when(courseDao.getAll()).thenReturn(expected);
 
         List<Course> actual = courseService.getAllCourses();

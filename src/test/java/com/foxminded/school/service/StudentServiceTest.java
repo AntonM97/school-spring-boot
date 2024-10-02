@@ -28,6 +28,7 @@ class StudentServiceTest {
     @Test
     void getAll() {
         List<Student> expected = new ArrayList<>();
+        expected.add(new Student());
         when(studentDao.getAll()).thenReturn(expected);
 
         List<Student> actual = studentService.getAll();

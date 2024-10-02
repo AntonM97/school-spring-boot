@@ -27,6 +27,7 @@ class GroupServiceTest {
     @Test
     void getAll() {
         List<Group> expected = new ArrayList<Group>();
+        expected.add(getGroup());
         when(groupDao.getAll()).thenReturn(expected);
 
         List<Group> actual = groupService.getAll();
