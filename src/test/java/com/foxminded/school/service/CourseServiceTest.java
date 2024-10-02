@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,12 +23,6 @@ class CourseServiceTest {
 
     @InjectMocks
     private CourseService courseService;
-
-    @BeforeEach
-    private void setUp() {
-        courseDao = mock(CourseDao.class);
-        courseService = new CourseService(courseDao);
-    }
 
     @Test
     void getAllCourses() {
