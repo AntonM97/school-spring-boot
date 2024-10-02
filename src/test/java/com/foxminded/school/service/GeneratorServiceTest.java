@@ -42,7 +42,6 @@ class GeneratorServiceTest {
         int studentsQ = 1;
         int minGroupSize = 1;
         int maxGroupSize = 30;
-        int courseQ = 1;
         int maxCoursePerStudent = 3;
 
         List<String> firstNames = Arrays.asList("A");
@@ -71,7 +70,7 @@ class GeneratorServiceTest {
         when(randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize)).thenReturn(groups);
         when(randomGenerator.addCoursesToStudents(students, courses, maxCoursePerStudent)).thenReturn(students);
 
-        generatorService.generate(groupsQ, studentsQ, minGroupSize, maxGroupSize, courseQ, maxCoursePerStudent);
+        generatorService.generate(groupsQ, studentsQ, minGroupSize, maxGroupSize, maxCoursePerStudent);
 
         verify(studentDao).create(student);
         verify(groupDao).create(group);

@@ -34,10 +34,9 @@ public class Application implements ApplicationRunner {
             int studentsQuantity = 200;
             int minGroupSize = 10;
             int maxGroupSize = 30;
-            int coursesQuantity = 10;
             int maxCoursesPerStudent = 3;
 
-            generator.generate(groupsQuantity, studentsQuantity, minGroupSize, maxGroupSize, coursesQuantity,
+            generator.generate(groupsQuantity, studentsQuantity, minGroupSize, maxGroupSize,
                     maxCoursesPerStudent);
         }
         menu.start();

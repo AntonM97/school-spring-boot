@@ -31,7 +31,7 @@ public class GeneratorService {
     }
 
     public void generate(int groupsQuantity, int studentsQuantity, int minGroupSize, int maxGroupSize,
-            int courseQuantity, int maxCoursePerStudent) {
+            int maxCoursePerStudent) {
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), studentsQuantity);
         students.stream().forEach(studentDao::create);

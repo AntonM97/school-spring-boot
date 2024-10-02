@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
-import com.foxminded.school.model.Student;
 
 @Repository
 public class JdbcGroupDao implements GroupDao {
