@@ -27,9 +27,7 @@ public class CourseService {
     }
 
     public void update(Course course) {
-        if (isUnique(course)) {
-            courseDao.update(course);
-        }
+        courseDao.update(course);
     }
 
     public void delete(Course course) {

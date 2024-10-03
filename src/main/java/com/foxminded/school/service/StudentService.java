@@ -29,9 +29,7 @@ public class StudentService {
     }
 
     public void update(Student student) {
-        if (isUnique(student)) {
-            studentDao.update(student);
-        }
+        studentDao.update(student);
     }
 
     public boolean deleteStudentById(int id) {
