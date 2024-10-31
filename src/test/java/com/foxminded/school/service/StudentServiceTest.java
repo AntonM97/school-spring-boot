@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
@@ -21,6 +23,8 @@ class StudentServiceTest {
 
     @Mock
     private StudentDao studentDao;
+    @Mock
+    private CourseDao courseDao;
 
     @InjectMocks
     StudentService studentService;
@@ -37,9 +41,18 @@ class StudentServiceTest {
     }
 
     @Test
-    void addStudent() {
+    void addStudent_shouldAddStudent() {
         Student student = new Student("A", "B");
 
+        studentService.addStudent("A", "B");
+
+        verify(studentDao).create(student);
+    }
+    
+    @Test
+    void addStudent_shouldAddStudent_whenGivenNameAndSurname() {
+        Student student = new Student("A", "B");
+        
         studentService.addStudent("A", "B");
 
         verify(studentDao).create(student);
@@ -82,19 +95,33 @@ class StudentServiceTest {
         verify(studentDao).getById(1);
         assertEquals(expected, actual);
     }
-
+    
     @Test
-    void addStudentCourses() {
-        when(studentDao.addStudentCourses(1, 1)).thenReturn(1);
-
-        studentService.addStudentCourses(1, 1);
-
+    void update_shouldUpdateRelatedCourses_whenAddsCourses() {
+        //given
+        Student student = new Student(1, "A", "A");
+        student.getCourses().add(new Course(1, "C"));
+        when(courseDao.getByStudentId(1)).thenReturn(new ArrayList<>());
+        
+        //when
+        studentService.update(student);
+        
+        //then
+        verify(courseDao).getByStudentId(1);
         verify(studentDao).addStudentCourses(1, 1);
     }
-
+    
     @Test
-    void removeStudentFromCourse() {
-        studentService.removeStudentFromCourse(1, 1);
+    void update_shouldUpdateRelatedCourses_whenRemovesCourses() {
+        //given
+        Student student = new Student(1, "A", "A");
+        when(courseDao.getByStudentId(1)).thenReturn(Arrays.asList(new Course(1, "C")));
+        
+        //when
+        studentService.update(student);
+        
+        //then
+        verify(courseDao).getByStudentId(1);
         verify(studentDao).removeStudentFromCourse(1, 1);
     }
 }

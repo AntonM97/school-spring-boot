@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
@@ -12,9 +13,11 @@ import com.foxminded.school.model.Student;
 public class StudentService {
 
     private StudentDao studentDao;
+    private CourseDao courseDao;
 
-    public StudentService(StudentDao studentDao) {
+    public StudentService(StudentDao studentDao, CourseDao courseDao) {
         this.studentDao = studentDao;
+        this.courseDao = courseDao;
     }
 
     public List<Student> getAll() {
@@ -25,11 +28,25 @@ public class StudentService {
         Student student = new Student(firstName, lastName);
         if (isUnique(student)) {
             studentDao.create(student);
+            if(!student.getCourses().isEmpty()) {
+                for(Course course: student.getCourses()) {
+                    studentDao.addStudentCourses(student.getId(), course.getId());
+                }
+            }
         }
     }
 
     public void update(Student student) {
         studentDao.update(student);
+        List<Course> currentCourses = student.getCourses();
+        List<Course> savedCourses = courseDao.getByStudentId(student.getId());
+        if(!currentCourses.equals(savedCourses) && currentCourses.size() > savedCourses.size()) {
+            Course courseToAdd = currentCourses.stream().filter(c -> !savedCourses.contains(c)).findAny().get();
+            studentDao.addStudentCourses(student.getId(), courseToAdd.getId());
+        }else if(!currentCourses.equals(savedCourses) && currentCourses.size() < savedCourses.size()) {
+            Course courseToRemove = savedCourses.stream().filter(c -> !currentCourses.contains(c)).findAny().get();
+            studentDao.removeStudentFromCourse(student.getId(), courseToRemove.getId());
+        }
     }
 
     public boolean deleteStudentById(int id) {
@@ -47,14 +64,6 @@ public class StudentService {
 
     public Student getById(int id) {
         return studentDao.getById(id);
-    }
-
-    public void addStudentCourses(int studentId, int courseId) {
-        studentDao.addStudentCourses(studentId, courseId);
-    }
-
-    public void removeStudentFromCourse(int studentId, int courseId) {
-        studentDao.removeStudentFromCourse(studentId, courseId);
     }
 
     public boolean isUnique(Student student) {
