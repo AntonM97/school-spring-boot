@@ -45,6 +45,19 @@ class CourseServiceTest {
         verify(courseDao).getByName("CS");
         verify(courseDao).create(course);
     }
+    
+    @Test
+    void create_shouldNotAddCourse_whenAlreadyExists() {
+        //given
+        Course course = new Course("CS");
+        when(courseDao.getByName("CS")).thenReturn(course);
+        //when
+        courseService.create(course);
+        //then
+        verify(courseDao).getByName("CS");
+        verifyNoMoreInteractions(courseDao);
+        
+    }
 
     @Test
     void update() {
