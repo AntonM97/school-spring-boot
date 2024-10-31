@@ -150,7 +150,7 @@ public class Menu {
 
             Course course = allCourses.stream().filter(c -> c.getId() == courseId).findAny().orElse(null);
             if (course != null) {
-                studentService.addStudentCourses(studentId, courseId);
+                studentService.update(student);
                 System.out.println("student was added to course with success.");
             } else {
                 System.out.printf(NO_COURSE_PATTERN, courseId);
@@ -173,7 +173,8 @@ public class Menu {
 
             System.out.println("Which one should be removed?");
             int courseId = scanner.nextInt();
-            studentService.removeStudentFromCourse(studentId, courseId);
+            student.getCourses().removeIf(c -> c.getId() == courseId);
+            studentService.update(student);
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
