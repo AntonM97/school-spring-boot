@@ -46,9 +46,8 @@ public class StudentService {
         }
     }
 
-    public boolean deleteStudentById(int id) {
+    public void deleteStudentById(int id) {
         studentDao.deleteById(id);
-        return false;
     }
 
     public Student checkIfExistById(int id) {

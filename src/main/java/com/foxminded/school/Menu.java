@@ -97,10 +97,8 @@ public class Menu {
             System.out.println(question);
             String answer = scanner.next();
             if (answer.equals("y") || answer.equals("Y")) {
-                boolean isDeleted = studentService.deleteStudentById(studentId);
-                if (isDeleted) {
-                    System.out.println("Student was successfully deleted.");
-                }
+                studentService.deleteStudentById(studentId);
+                System.out.println("Student was successfully deleted.");
             }
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
