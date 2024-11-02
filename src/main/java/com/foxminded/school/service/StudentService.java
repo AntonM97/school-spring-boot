@@ -62,7 +62,7 @@ public class StudentService {
         return studentDao.getById(id);
     }
 
-    public boolean isUnique(Student student) {
+    private boolean isUnique(Student student) {
         return studentDao.getByName(student.getFirstName(), student.getLastName()) == null;
     }
 }
