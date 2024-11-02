@@ -41,19 +41,10 @@ class StudentServiceTest {
     }
 
     @Test
-    void addStudent_shouldAddStudent() {
+    void create() {
         Student student = new Student("A", "B");
 
-        studentService.addStudent("A", "B");
-
-        verify(studentDao).create(student);
-    }
-    
-    @Test
-    void addStudent_shouldAddStudent_whenGivenNameAndSurname() {
-        Student student = new Student("A", "B");
-        
-        studentService.addStudent("A", "B");
+        studentService.create(student);
 
         verify(studentDao).create(student);
     }

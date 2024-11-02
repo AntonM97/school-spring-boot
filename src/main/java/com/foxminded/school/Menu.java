@@ -81,8 +81,8 @@ public class Menu {
         String firstName = scanner.nextLine();
         System.out.println("Type last name of a student:");
         String lastName = scanner.nextLine();
-
-        studentService.addStudent(firstName, lastName);
+        Student student = new Student(firstName, lastName);
+        studentService.create(student);
         System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
     }
 

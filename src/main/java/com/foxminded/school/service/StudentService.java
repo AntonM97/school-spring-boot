@@ -24,8 +24,7 @@ public class StudentService {
         return studentDao.getAll();
     }
 
-    public void addStudent(String firstName, String lastName) {
-        Student student = new Student(firstName, lastName);
+    public void create(Student student) {
         if (isUnique(student)) {
             studentDao.create(student);
             if(!student.getCourses().isEmpty()) {
