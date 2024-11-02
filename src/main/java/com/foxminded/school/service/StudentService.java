@@ -27,10 +27,8 @@ public class StudentService {
     public void create(Student student) {
         if (isUnique(student)) {
             studentDao.create(student);
-            if(!student.getCourses().isEmpty()) {
-                for(Course course: student.getCourses()) {
-                    studentDao.addStudentCourses(student.getId(), course.getId());
-                }
+            for (Course course : student.getCourses()) {
+                studentDao.addStudentCourses(student.getId(), course.getId());
             }
         }
     }
@@ -39,10 +37,10 @@ public class StudentService {
         studentDao.update(student);
         List<Course> currentCourses = student.getCourses();
         List<Course> savedCourses = courseDao.getByStudentId(student.getId());
-        if(!currentCourses.equals(savedCourses) && currentCourses.size() > savedCourses.size()) {
+        if (!currentCourses.equals(savedCourses) && currentCourses.size() > savedCourses.size()) {
             Course courseToAdd = currentCourses.stream().filter(c -> !savedCourses.contains(c)).findAny().get();
             studentDao.addStudentCourses(student.getId(), courseToAdd.getId());
-        }else if(!currentCourses.equals(savedCourses) && currentCourses.size() < savedCourses.size()) {
+        } else if (!currentCourses.equals(savedCourses) && currentCourses.size() < savedCourses.size()) {
             Course courseToRemove = savedCourses.stream().filter(c -> !currentCourses.contains(c)).findAny().get();
             studentDao.removeStudentFromCourse(student.getId(), courseToRemove.getId());
         }
