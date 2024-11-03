@@ -38,7 +38,7 @@ public class CourseService {
         return courseDao.getByStudentId(studentId);
     }
 
-    public boolean isUnique(Course course) {
+    private boolean isUnique(Course course) {
         return courseDao.getByName(course.getName()) == null;
     }
 }

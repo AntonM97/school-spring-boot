@@ -42,7 +42,7 @@ public class GroupService {
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
 
-    public boolean isUnique(Group group) {
+    private boolean isUnique(Group group) {
         return groupDao.getByName(group.getName()) == null;
     }
 }
