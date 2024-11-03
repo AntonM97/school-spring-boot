@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.assertj.core.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -79,8 +80,12 @@ class CourseServiceTest {
 
     @Test
     void getByStudentId() {
-        courseService.getByStudentId(1);
+        List<Course> expected = new ArrayList<Course>();
+        expected.add(new Course());
+        when(courseDao.getByStudentId(1)).thenReturn(expected);
+        
+        List<Course> actual = courseService.getByStudentId(1);
 
-        verify(courseDao).getByStudentId(1);
+        assertEquals(expected, actual);
     }
 }
