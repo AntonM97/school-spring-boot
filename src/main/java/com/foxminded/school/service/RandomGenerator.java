@@ -49,7 +49,7 @@ public class RandomGenerator {
         }).toList();
     }
 
-    public List<Group> addStudentsToGroups(List<Group> groups, List<Student> students, int min, int max) {
+    public void addStudentsToGroups(List<Group> groups, List<Student> students, int min, int max) {
         students.forEach(s -> {
             int randomGroupIndex = random.nextInt(groups.size());
             Group g = groups.get(randomGroupIndex);
@@ -68,8 +68,6 @@ public class RandomGenerator {
                 g.getStudents().clear();
             }
         }
-
-        return groups;
     }
 
     public List<Student> addCoursesToStudents(List<Student> students, List<Course> courses, int maxCoursesQuantity) {

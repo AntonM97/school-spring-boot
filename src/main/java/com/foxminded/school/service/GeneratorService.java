@@ -39,9 +39,9 @@ public class GeneratorService {
         List<Group> groups = randomGenerator.generateGroups(groupsQuantity);
         groups.stream().forEach(groupDao::create);
 
-        List<Group> groupsWithStudents = randomGenerator.addStudentsToGroups(groups, students, minGroupSize,
+        randomGenerator.addStudentsToGroups(groups, students, minGroupSize,
                 maxGroupSize);
-        groupsWithStudents.stream().flatMap(g -> g.getStudents().stream()).forEach(s -> studentDao.update(s));
+        groups.stream().flatMap(g -> g.getStudents().stream()).forEach(s -> studentDao.update(s));
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.stream().forEach(courseDao::create);
