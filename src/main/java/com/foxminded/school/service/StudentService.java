@@ -2,6 +2,7 @@ package com.foxminded.school.service;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.dao.CourseDao;
@@ -11,6 +12,11 @@ import com.foxminded.school.model.Student;
 
 @Service
 public class StudentService {
+
+    @Value("${generator.max-courses-per-student}")
+    private int maxCoursePerStudent;
+    @Value("${generator.max-group-size}")
+    private int maxGroupSize;
 
     private StudentDao studentDao;
     private CourseDao courseDao;
@@ -25,7 +31,7 @@ public class StudentService {
     }
 
     public void create(Student student) {
-        if (isUnique(student)) {
+        if (isUnique(student) && student.getCourses().size() <= maxCoursePerStudent) {
             studentDao.create(student);
             for (Course course : student.getCourses()) {
                 studentDao.addStudentCourses(student.getId(), course.getId());
@@ -34,16 +40,17 @@ public class StudentService {
     }
 
     public void update(Student student) {
-        studentDao.update(student);
-        List<Course> currentCourses = student.getCourses();
-        List<Course> savedCourses = courseDao.getByStudentId(student.getId());
-        if (!currentCourses.equals(savedCourses) && currentCourses.size() > savedCourses.size()) {
-            Course courseToAdd = currentCourses.stream().filter(c -> !savedCourses.contains(c)).findAny().get();
-            studentDao.addStudentCourses(student.getId(), courseToAdd.getId());
-        } else if (!currentCourses.equals(savedCourses) && currentCourses.size() < savedCourses.size()) {
-            Course courseToRemove = savedCourses.stream().filter(c -> !currentCourses.contains(c)).findAny().get();
-            studentDao.removeStudentFromCourse(student.getId(), courseToRemove.getId());
+        if (student.getGroup() != null && student.getGroup().getStudents().size() < maxGroupSize) {
+            studentDao.update(student);
+        } else {
+            student.setGroup(null);
+            studentDao.update(student);
         }
+        List<Course> savedCourses = courseDao.getByStudentId(student.getId());
+        student.getCourses().stream().filter(c -> !savedCourses.contains(c))
+                .forEach(c -> studentDao.addStudentCourses(student.getId(), c.getId()));
+        savedCourses.stream().filter(c -> !student.getCourses().contains(c))
+                .forEach(c -> studentDao.removeStudentFromCourse(student.getId(), c.getId()));
     }
 
     public void deleteStudentById(int id) {

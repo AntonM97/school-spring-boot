@@ -49,6 +49,31 @@ class StudentServiceTest {
         verify(studentDao).create(student);
     }
 
+    void create_shouldNotAddTheStudent_whenCoursesAreMoreThanMaxAllowed() {
+        Student student = new Student("A", "B");
+        student.getCourses().addAll(Arrays.asList(new Course("test course1"), new Course("test course2"),
+                new Course("test course3"), new Course("test course4")));
+
+        studentService.create(student);
+
+        verify(studentDao).getByName("A", "B");
+        verifyNoMoreInteractions(studentDao);
+    }
+
+    void create_shouldAddTheStudentAndItsCourses_whenCoursesAreLessThanMaxAllowed() {
+        Student student = new Student(1, "A", "B");
+        student.getCourses().addAll(Arrays.asList(new Course(1, "test course1"), new Course(2, "test course2"),
+                new Course(3, "test course3")));
+
+        studentService.create(student);
+
+        verify(studentDao).getByName("A", "B");
+        verify(studentDao).create(student);
+        verify(studentDao).addStudentCourses(1, 1);
+        verify(studentDao).addStudentCourses(1, 2);
+        verify(studentDao).addStudentCourses(1, 3);
+    }
+
     @Test
     void deleteStudentById() {
         studentService.deleteStudentById(1);
@@ -86,32 +111,31 @@ class StudentServiceTest {
         verify(studentDao).getById(1);
         assertEquals(expected, actual);
     }
-    
+
     @Test
     void update_shouldUpdateRelatedCourses_whenAddsCourses() {
-        //given
+        // given
         Student student = new Student(1, "A", "A");
-        student.getCourses().add(new Course(1, "C"));
-        when(courseDao.getByStudentId(1)).thenReturn(new ArrayList<>());
-        
-        //when
+        Course course = new Course(1, "C");
+        student.getCourses().add(course);
+        List<Course> emptyList = new ArrayList<Course>();
+        when(courseDao.getByStudentId(1)).thenReturn(emptyList);
+        // when
         studentService.update(student);
-        
-        //then
+        // then
+        verify(studentDao).update(student);
         verify(courseDao).getByStudentId(1);
-        verify(studentDao).addStudentCourses(1, 1);
+        verify(studentDao).addStudentCourses(student.getId(), course.getId());
     }
-    
+
     @Test
     void update_shouldUpdateRelatedCourses_whenRemovesCourses() {
-        //given
+        // given
         Student student = new Student(1, "A", "A");
         when(courseDao.getByStudentId(1)).thenReturn(Arrays.asList(new Course(1, "C")));
-        
-        //when
+        // when
         studentService.update(student);
-        
-        //then
+        // then
         verify(courseDao).getByStudentId(1);
         verify(studentDao).removeStudentFromCourse(1, 1);
     }
