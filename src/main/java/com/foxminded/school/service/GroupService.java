@@ -31,7 +31,9 @@ public class GroupService {
     }
 
     public void update(Group group) {
-        groupDao.update(group);
+        if (isUnique(group)) {
+            groupDao.update(group);
+        }
     }
 
     public void delete(Group group) {
