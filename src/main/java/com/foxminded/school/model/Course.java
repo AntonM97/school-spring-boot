@@ -64,7 +64,7 @@ public class Course {
         if (getClass() != obj.getClass())
             return false;
         Course other = (Course) obj;
-        return Objects.equals(description, other.description) || id == other.id || name.equals(other.name);
+        return Objects.equals(description, other.description) && id == other.id && name.equals(other.name);
     }
 
     @Override
