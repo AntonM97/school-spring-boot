@@ -81,9 +81,4 @@ public class JdbcCourseDao implements CourseDao {
     public Course getByName(String name) {
         return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
     }
-
-    @Override
-    public int countRowsInTable() {
-        return jdbcTemplate.queryForObject(COUNT_ROWS, Integer.class);
-    }
 }

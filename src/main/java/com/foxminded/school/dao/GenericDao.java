@@ -13,6 +13,4 @@ public interface GenericDao<T> {
     void update(T type);
 
     void delete(T type);
-
-    int countRowsInTable();
 }

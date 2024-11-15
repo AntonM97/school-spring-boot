@@ -76,11 +76,6 @@ public class JdbcGroupDao implements GroupDao {
     }
 
     @Override
-    public int countRowsInTable() {
-        return jdbcTemplate.queryForObject(COUNT_ROWS, Integer.class);
-    }
-
-    @Override
     public Group getByName(String name) {
         return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
     }

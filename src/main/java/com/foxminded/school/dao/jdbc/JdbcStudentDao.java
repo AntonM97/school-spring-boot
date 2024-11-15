@@ -118,11 +118,6 @@ public class JdbcStudentDao implements StudentDao {
     }
 
     @Override
-    public int countRowsInTable() {
-        return jdbcTemplate.queryForObject(COUNT_ROWS, Integer.class);
-    }
-
-    @Override
     public Student getByName(String name, String surname) {
         return jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
     }
