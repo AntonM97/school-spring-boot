@@ -27,7 +27,6 @@ public class JdbcStudentDao implements StudentDao {
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
     private static final String INSERT_STUDENTS_COURSES = "INSERT INTO students_courses (student_id, course_id) VALUES (?, ?)";
     private static final String REMOVE_STUDENT_FROM_COURSE = "DELETE FROM students_courses WHERE student_id = ? AND course_id = ?";
-    private static final String COUNT_ROWS = "SELECT COUNT(*) FROM students";
 
     private JdbcTemplate jdbcTemplate;
     private GroupDao groupDao;

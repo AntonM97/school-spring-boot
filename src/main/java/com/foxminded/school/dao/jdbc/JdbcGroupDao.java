@@ -23,7 +23,6 @@ public class JdbcGroupDao implements GroupDao {
     private static final String GROUP_DELETE = "DELETE FROM groups WHERE group_id=?";
     private static final String GET_GROUP_SMALLER_THAN = "SELECT g.group_id, g.group_name, COUNT(s.student_id) "
             + "FROM groups g LEFT JOIN students s ON g.group_id=s.group_id GROUP BY g.group_id HAVING COUNT(s.student_id)<=?";
-    private static final String COUNT_ROWS = "SELECT COUNT(*) FROM groups";
 
     private JdbcTemplate jdbcTemplate;
 

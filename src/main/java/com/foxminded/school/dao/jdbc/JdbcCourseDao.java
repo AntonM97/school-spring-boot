@@ -23,7 +23,6 @@ public class JdbcCourseDao implements CourseDao {
     private static final String COURSE_DELETE_BY_ID = "DELETE FROM courses WHERE course_id=?";
     private static final String QUERY_COURSES_OF_STUDENT = "SELECT * FROM  courses LEFT JOIN students_courses ON "
             + "courses.course_id = students_courses.course_id WHERE students_courses.student_id = ?";
-    private static final String COUNT_ROWS = "SELECT COUNT(*) FROM courses";
 
     private final JdbcTemplate jdbcTemplate;
 
