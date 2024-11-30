@@ -8,10 +8,10 @@ spring:
         username: postgres
         password: password
         
-generator:
-    is-database-empty: false
-    groups-quantity: 10
-    students-quantity: 200
-    min-group-size: 10
-    max-group-size: 30
-    max-courses-per-student: 3
+generate-dammy-data:
+     enabled: true
+     groups-quantity: 10
+     students-quantity: 200
+     min-group-size: 10
+     max-group-size: 30
+     max-courses-per-student: 33
