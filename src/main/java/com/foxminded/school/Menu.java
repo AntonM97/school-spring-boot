@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
+import com.foxminded.school.exceptions.GroupIsFullException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
@@ -148,7 +149,12 @@ public class Menu {
 
             Course course = allCourses.stream().filter(c -> c.getId() == courseId).findAny().orElse(null);
             if (course != null) {
-                studentService.update(student);
+                try {
+                    studentService.update(student);
+                }catch (GroupIsFullException e) {
+                    // TODO: handle exception
+                }
+                
                 System.out.println("student was added to course with success.");
             } else {
                 System.out.printf(NO_COURSE_PATTERN, courseId);
@@ -172,7 +178,11 @@ public class Menu {
             System.out.println("Which one should be removed?");
             int courseId = scanner.nextInt();
             student.getCourses().removeIf(c -> c.getId() == courseId);
-            studentService.update(student);
+            try {
+                studentService.update(student);
+            }catch (GroupIsFullException e) {
+                // TODO: handle exception
+            }
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
+import com.foxminded.school.exceptions.GroupIsFullException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
@@ -31,7 +32,8 @@ public class StudentService {
     }
 
     public void create(Student student) {
-        if (isUnique(student) && student.getCourses().size() <= maxCoursePerStudent) {
+        if (isUnique(student) && student.getCourses().size() <= maxCoursePerStudent
+                && student.getGroup().getStudents().size() <= maxGroupSize) {//TODO нужно так же проверить, что в группе, если она установлена, есть место для нового студента.
             studentDao.create(student);
             for (Course course : student.getCourses()) {
                 studentDao.addStudentCourses(student.getId(), course.getId());
@@ -39,12 +41,15 @@ public class StudentService {
         }
     }
 
-    public void update(Student student) {
-        if (student.getGroup() != null && student.getGroup().getStudents().size() < maxGroupSize) {
+    public void update(Student student) throws GroupIsFullException {
+        /*а где проверка на уникальность имени, и максимальное количество курсов, при обновлении студента. Три проверки должны выполнять всегда и при создании и при обновления студента:
+                - на уникальность,
+                - на максимальное количество курсов
+                - на наличие места в группе*/
+        if (student.getGroup() != null && student.getGroup().getStudents().size() <= maxGroupSize) {
             studentDao.update(student);
         } else {
-            student.setGroup(null);
-            studentDao.update(student);
+            throw new GroupIsFullException();
         }
         List<Course> savedCourses = courseDao.getByStudentId(student.getId());
         student.getCourses().stream().filter(c -> !savedCourses.contains(c))

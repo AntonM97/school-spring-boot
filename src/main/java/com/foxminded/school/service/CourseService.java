@@ -41,6 +41,6 @@ public class CourseService {
     }
 
     private boolean isUnique(Course course) {
-        return courseDao.getByName(course.getName()) == null;
+        return courseDao.getByName(course.getName()) == null;//TODO нужно дополнительно проверять, что найденный по имени курс имеет id отличающееся от текущего курса. В противном случае система не десть обновить текущий курс.
     }
 }
