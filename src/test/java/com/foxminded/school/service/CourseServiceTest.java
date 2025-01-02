@@ -61,11 +61,23 @@ class CourseServiceTest {
     }
 
     @Test
-    void update() {
+    void update_shouldNotUpdateCourse_whenCourseWithGivenNameAlreadyExists() {
+        Course courseUpdate = new Course(1, "CS");
+        Course courseFromDB = new Course(2, "CS");
+        
+        when(courseDao.getByName("CS")).thenReturn(courseFromDB);
+        courseService.update(courseUpdate);
+ 
+        verifyNoMoreInteractions(courseDao);
+    }
+    
+    @Test
+    void update_shouldUpdateCourse_whenCourseIdIsTheSame() {
         Course course = new Course(1, "CS");
-
+        
+        when(courseDao.getByName("CS")).thenReturn(course);
         courseService.update(course);
-
+        
         verify(courseDao).update(course);
     }
 
