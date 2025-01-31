@@ -15,4 +15,6 @@ public interface StudentDao extends GenericDao<Student> {
     int addStudentCourses(int studentId, int courseId);
 
     void removeStudentFromCourse(int studentId, int courseId);
+    
+    List<Student> getByGroupId(int groupId);
 }
