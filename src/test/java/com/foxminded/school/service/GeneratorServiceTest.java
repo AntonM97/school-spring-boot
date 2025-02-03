@@ -69,7 +69,7 @@ class GeneratorServiceTest {
         when(randomGenerator.generateCourses(courseNames)).thenReturn(courses);
         when(randomGenerator.addCoursesToStudents(students, courses, maxCoursePerStudent)).thenReturn(students);
 
-        generatorService.generate(groupsQ, studentsQ, minGroupSize, maxGroupSize, maxCoursePerStudent);
+        generatorService.generate();
 
         verify(studentDao).create(student);
         verify(groupDao).create(group);
