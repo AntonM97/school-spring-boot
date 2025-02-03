@@ -32,8 +32,7 @@ public class StudentService {
     }
 
     public void create(Student student) {
-        if (isUnique(student) && student.getCourses().size() <= maxCoursePerStudent
-                && student.getGroup().getStudents().size() <= maxGroupSize) {//TODO нужно так же проверить, что в группе, если она установлена, есть место для нового студента.
+        if (isUnique(student) && isGroupNotFull(student) && areCoursesWithinLimits(student)) {
             studentDao.create(student);
             for (Course course : student.getCourses()) {
                 studentDao.addStudentCourses(student.getId(), course.getId());
@@ -42,11 +41,7 @@ public class StudentService {
     }
 
     public void update(Student student) throws GroupIsFullException {
-        /*а где проверка на уникальность имени, и максимальное количество курсов, при обновлении студента. Три проверки должны выполнять всегда и при создании и при обновления студента:
-                - на уникальность,
-                - на максимальное количество курсов
-                - на наличие места в группе*/
-        if (student.getGroup() != null && student.getGroup().getStudents().size() <= maxGroupSize) {
+        if (isUnique(student) && isGroupNotFull(student) && areCoursesWithinLimits(student)) {
             studentDao.update(student);
         } else {
             throw new GroupIsFullException();
@@ -77,4 +72,17 @@ public class StudentService {
     private boolean isUnique(Student student) {
         return studentDao.getByName(student.getFirstName(), student.getLastName()) == null;
     }
+    
+    private boolean isGroupNotFull(Student student) {
+        List<Student> studentsFromDB = studentDao.getByGroupId(student.getGroup().getId());
+        return student.getGroup() != null 
+                && student.getGroup().getStudents().size() <= maxGroupSize 
+                && ((studentsFromDB.contains(student) && studentsFromDB.size()<=maxGroupSize)
+                        || (!studentsFromDB.contains(student) && studentsFromDB.size()<maxGroupSize));
+    }
+    
+    private boolean areCoursesWithinLimits(Student student) {
+        return student.getCourses().size() <= maxCoursePerStudent;
+    }
+
 }
