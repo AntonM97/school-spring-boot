@@ -1,20 +1,22 @@
 package com.foxminded.school.exceptions;
 
-import java.io.IOException;
-
-public class TooMuchCoursesException extends IOException{
+public class TooMuchCoursesException extends ServiceException {
 
     private static final long serialVersionUID = -6060302833945655972L;
 
-    public TooMuchCoursesException() {}
+    public TooMuchCoursesException() {
+    }
 
     public TooMuchCoursesException(String message) {
         super(message);
     }
-    
- // Добавить также конструкторы для цепочек исключений —
- // см. далее раздел 5.1.7
-    
-    
+
+    public TooMuchCoursesException(Throwable cause) {
+        initCause(cause);
+    }
+
+    public TooMuchCoursesException(String message, Throwable cause) {
+        super(message, cause);
+    }
 
 }

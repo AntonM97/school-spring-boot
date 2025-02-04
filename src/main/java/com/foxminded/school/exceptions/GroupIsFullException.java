@@ -1,15 +1,10 @@
 package com.foxminded.school.exceptions;
 
-import java.io.IOException;
-
-public class GroupIsFullException extends IOException{
+public class GroupIsFullException extends ServiceException {
 
     private static final long serialVersionUID = -3938951642045990240L;
 
-    public GroupIsFullException() {}
-
-    public GroupIsFullException(String message, Throwable cause) {
-        super(message, cause);
+    public GroupIsFullException() {
     }
 
     public GroupIsFullException(String message) {
@@ -20,7 +15,7 @@ public class GroupIsFullException extends IOException{
         super(cause);
     }
 
-    
- // Добавить также конструкторы для цепочек исключений —
- // см. далее раздел 5.1.7
+    public GroupIsFullException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }
