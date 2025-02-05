@@ -1,15 +1,17 @@
 package com.foxminded.school;
 
-import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.foxminded.school.exceptions.GroupIsFullException;
+import com.foxminded.school.exceptions.StudentAlreadyExistsException;
+import com.foxminded.school.exceptions.TooMuchCoursesException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
@@ -23,6 +25,12 @@ public class Menu {
     private static final String NEW_LINE = System.lineSeparator();
     private static final String NO_STUDENT_PATTERN = "Student with id \"%d\" doesn't exist.";
     private static final String NO_COURSE_PATTERN = "Course with id \"%d\" doesn't exist.";
+    private static final String WRITE_STUDENT_ID = "Write id of a student:";
+
+    @Value("${generator.max-courses-per-student}")
+    private int maxCoursePerStudent;
+    @Value("${generator.max-group-size}")
+    private int maxGroupSize;
 
     private GroupService groupService;
     private StudentService studentService;
@@ -41,7 +49,7 @@ public class Menu {
         this.scanner = scanner;
     }
 
-    public void start() throws SQLException {
+    public void start() {
         System.out.println(getHelp());
 
         String input = scanner.nextLine();
@@ -68,10 +76,10 @@ public class Menu {
 
     public void findGroupSmallerThan() {
         System.out.println("Groups smaller than (or equal):");
-        int maxGroupSize = scanner.nextInt();
+        int groupSize = scanner.nextInt();
         scanner.nextLine();
 
-        List<Group> groups = groupService.getGroupsSmallerThan(maxGroupSize);
+        List<Group> groups = groupService.getGroupsSmallerThan(groupSize);
 
         groups.stream().sorted(Comparator.comparing(Group::getId)).map(g -> g.getId() + " " + g.getName())
                 .forEach(System.out::println);
@@ -83,12 +91,20 @@ public class Menu {
         System.out.println("Type last name of a student:");
         String lastName = scanner.nextLine();
         Student student = new Student(firstName, lastName);
-        studentService.create(student);
-        System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
+        try {
+            studentService.create(student);
+            System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
+        } catch (TooMuchCoursesException e) {
+            System.out.printf("You can't add more than %d courses to student.", maxCoursePerStudent);
+        } catch (GroupIsFullException e) {
+            System.out.println("Group is already full and you can't add other students.");
+        } catch (StudentAlreadyExistsException e) {
+            System.out.println("You are trying to add a student that already exists.");
+        }
     }
 
     public void deleteStudentById() {
-        System.out.print("Write id of a student:");
+        System.out.print(WRITE_STUDENT_ID);
         int studentId = scanner.nextInt();
 
         Student studentToDelete = studentService.checkIfExistById(studentId);
@@ -127,7 +143,7 @@ public class Menu {
     }
 
     public void addStudentCourse() {
-        System.out.print("Write id of a student:");
+        System.out.print(WRITE_STUDENT_ID);
         int studentId = scanner.nextInt();
         scanner.nextLine();
 
@@ -151,10 +167,10 @@ public class Menu {
             if (course != null) {
                 try {
                     studentService.update(student);
-                }catch (GroupIsFullException e) {
+                } catch (TooMuchCoursesException e) {
                     // TODO: handle exception
                 }
-                
+
                 System.out.println("student was added to course with success.");
             } else {
                 System.out.printf(NO_COURSE_PATTERN, courseId);
@@ -164,8 +180,8 @@ public class Menu {
         }
     }
 
-    public void deleteStudentCourse() throws SQLException {
-        System.out.print("Write id of a student:");
+    public void deleteStudentCourse() {
+        System.out.print(WRITE_STUDENT_ID);
         int studentId = scanner.nextInt();
 
         Student student = studentService.checkIfExistById(studentId);
@@ -180,7 +196,7 @@ public class Menu {
             student.getCourses().removeIf(c -> c.getId() == courseId);
             try {
                 studentService.update(student);
-            }catch (GroupIsFullException e) {
+            } catch (GroupIsFullException e) {
                 // TODO: handle exception
             }
         } else {

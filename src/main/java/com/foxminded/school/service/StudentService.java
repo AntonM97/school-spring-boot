@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.exceptions.GroupIsFullException;
+import com.foxminded.school.exceptions.StudentAlreadyExistsException;
+import com.foxminded.school.exceptions.TooMuchCoursesException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
@@ -32,7 +34,7 @@ public class StudentService {
     }
 
     public void create(Student student) {
-        if (isUnique(student) && isGroupNotFull(student) && areCoursesWithinLimits(student)) {
+        if (isUnique(student) && (hasNoGroup(student) || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
             studentDao.create(student);
             for (Course course : student.getCourses()) {
                 studentDao.addStudentCourses(student.getId(), course.getId());
@@ -40,11 +42,9 @@ public class StudentService {
         }
     }
 
-    public void update(Student student) throws GroupIsFullException {
-        if (isUnique(student) && isGroupNotFull(student) && areCoursesWithinLimits(student)) {
+    public void update(Student student) {
+        if (isUnique(student) && (hasNoGroup(student) || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
             studentDao.update(student);
-        } else {
-            throw new GroupIsFullException();
         }
         List<Course> savedCourses = courseDao.getByStudentId(student.getId());
         student.getCourses().stream().filter(c -> !savedCourses.contains(c))
@@ -70,19 +70,34 @@ public class StudentService {
     }
 
     private boolean isUnique(Student student) {
-        return studentDao.getByName(student.getFirstName(), student.getLastName()) == null;
+        if(studentDao.getByName(student.getFirstName(), student.getLastName()) == null) {
+            return true;
+        }else {
+            throw new StudentAlreadyExistsException();
+        }
+    }
+    
+    private boolean hasNoGroup(Student student) {
+        return student.getGroup() == null;
     }
     
     private boolean isGroupNotFull(Student student) {
         List<Student> studentsFromDB = studentDao.getByGroupId(student.getGroup().getId());
-        return student.getGroup() != null 
+         if(student.getGroup() != null 
                 && student.getGroup().getStudents().size() <= maxGroupSize 
                 && ((studentsFromDB.contains(student) && studentsFromDB.size()<=maxGroupSize)
-                        || (!studentsFromDB.contains(student) && studentsFromDB.size()<maxGroupSize));
+                        || (!studentsFromDB.contains(student) && studentsFromDB.size()<maxGroupSize))) {
+             return true;
+        }else {
+            throw new GroupIsFullException();
+        }
     }
     
     private boolean areCoursesWithinLimits(Student student) {
-        return student.getCourses().size() <= maxCoursePerStudent;
+        if( student.getCourses().size() <= maxCoursePerStudent) {
+            return true;
+        }else {
+            throw new TooMuchCoursesException();
+        }
     }
-
 }
