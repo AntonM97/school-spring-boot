@@ -13,7 +13,7 @@ import com.foxminded.school.model.Student;
 
 @Service
 public class GeneratorService {
-    
+
     @Value("${generate-dammy-data.groups-quantity}")
     private int groupsQuantity;
     @Value("${generate-dammy-data.students-quantity}")
@@ -63,14 +63,13 @@ public class GeneratorService {
 
         List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(students, courses,
                 maxCoursesPerStudent);
-        studentsWithCourses
-                .forEach(s -> {
-                    try {
-                        studentService.update(s);
-                    } catch (GroupIsFullException e) {
-                        // TODO Auto-generated catch block
-                        e.printStackTrace();
-                    }
-                });
+        studentsWithCourses.forEach(s -> {
+            try {
+                studentService.update(s);
+            } catch (GroupIsFullException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+        });
     }
 }

@@ -27,7 +27,7 @@ public class CourseService {
     }
 
     public void update(Course course) {
-        if(isUnique(course)) {
+        if (isUnique(course)) {
             courseDao.update(course);
         }
     }
@@ -41,10 +41,10 @@ public class CourseService {
     }
 
     private boolean isUnique(Course course) {
-        if(course.getId() != 0) {
+        if (course.getId() != 0) {
             Course courseFromDB = courseDao.getByName(course.getName());
             return courseFromDB.getId() == course.getId();
-        }else {
+        } else {
             return courseDao.getByName(course.getName()) == null;
         }
     }

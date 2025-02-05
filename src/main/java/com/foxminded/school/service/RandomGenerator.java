@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -22,7 +21,7 @@ public class RandomGenerator {
     private static Random random = new Random();
 
     public List<Group> generateGroups(int quantity) {
-        return Stream.generate(() -> new Group(generateGroupName())).limit(quantity).collect(Collectors.toList());
+        return Stream.generate(() -> new Group(generateGroupName())).limit(quantity).toList();
     }
 
     private String generateGroupName() {

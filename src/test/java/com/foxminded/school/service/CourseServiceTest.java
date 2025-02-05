@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.assertj.core.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -46,38 +45,38 @@ class CourseServiceTest {
         verify(courseDao).getByName("CS");
         verify(courseDao).create(course);
     }
-    
+
     @Test
     void create_shouldNotAddCourse_whenAlreadyExists() {
-        //given
+        // given
         Course course = new Course("CS");
         when(courseDao.getByName("CS")).thenReturn(course);
-        //when
+        // when
         courseService.create(course);
-        //then
+        // then
         verify(courseDao).getByName("CS");
         verifyNoMoreInteractions(courseDao);
-        
+
     }
 
     @Test
     void update_shouldNotUpdateCourse_whenCourseWithGivenNameAlreadyExists() {
         Course courseUpdate = new Course(1, "CS");
         Course courseFromDB = new Course(2, "CS");
-        
+
         when(courseDao.getByName("CS")).thenReturn(courseFromDB);
         courseService.update(courseUpdate);
- 
+
         verifyNoMoreInteractions(courseDao);
     }
-    
+
     @Test
     void update_shouldUpdateCourse_whenCourseIdIsTheSame() {
         Course course = new Course(1, "CS");
-        
+
         when(courseDao.getByName("CS")).thenReturn(course);
         courseService.update(course);
-        
+
         verify(courseDao).update(course);
     }
 
@@ -95,7 +94,7 @@ class CourseServiceTest {
         List<Course> expected = new ArrayList<Course>();
         expected.add(new Course());
         when(courseDao.getByStudentId(1)).thenReturn(expected);
-        
+
         List<Course> actual = courseService.getByStudentId(1);
 
         assertEquals(expected, actual);
