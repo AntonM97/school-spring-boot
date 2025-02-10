@@ -34,7 +34,7 @@ public class StudentService {
     }
 
     public void create(Student student) {
-        if (isUnique(student) && (hasNoGroup(student) || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
+        if (isUnique(student) && (student.getGroup() == null || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
             studentDao.create(student);
             for (Course course : student.getCourses()) {
                 studentDao.addStudentCourses(student.getId(), course.getId());
@@ -43,14 +43,14 @@ public class StudentService {
     }
 
     public void update(Student student) {
-        if (isUnique(student) && (hasNoGroup(student) || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
+        if (isUnique(student) && (student.getGroup() == null || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
             studentDao.update(student);
+            List<Course> savedCourses = courseDao.getByStudentId(student.getId());
+            student.getCourses().stream().filter(c -> !savedCourses.contains(c))
+                    .forEach(c -> studentDao.addStudentCourses(student.getId(), c.getId()));
+            savedCourses.stream().filter(c -> !student.getCourses().contains(c))
+                    .forEach(c -> studentDao.removeStudentFromCourse(student.getId(), c.getId()));
         }
-        List<Course> savedCourses = courseDao.getByStudentId(student.getId());
-        student.getCourses().stream().filter(c -> !savedCourses.contains(c))
-                .forEach(c -> studentDao.addStudentCourses(student.getId(), c.getId()));
-        savedCourses.stream().filter(c -> !student.getCourses().contains(c))
-                .forEach(c -> studentDao.removeStudentFromCourse(student.getId(), c.getId()));
     }
 
     public void deleteStudentById(int id) {
@@ -70,34 +70,38 @@ public class StudentService {
     }
 
     private boolean isUnique(Student student) {
-        if(studentDao.getByName(student.getFirstName(), student.getLastName()) == null) {
+        Student studentFromDB = studentDao.getByName(student.getFirstName(), student.getLastName());
+        if (studentFromDB == null || (student.getId() != 0 && student.getId() == studentFromDB.getId())) {
             return true;
-        }else {
+        } else {
             throw new StudentAlreadyExistsException();
         }
     }
-    
-    private boolean hasNoGroup(Student student) {
-        return student.getGroup() == null;
-    }
-    
+
     private boolean isGroupNotFull(Student student) {
         List<Student> studentsFromDB = studentDao.getByGroupId(student.getGroup().getId());
-         if(student.getGroup() != null 
-                && student.getGroup().getStudents().size() <= maxGroupSize 
-                && ((studentsFromDB.contains(student) && studentsFromDB.size()<=maxGroupSize)
-                        || (!studentsFromDB.contains(student) && studentsFromDB.size()<maxGroupSize))) {
-             return true;
-        }else {
+        if (student.getGroup() != null && student.getGroup().getStudents().size() <= maxGroupSize
+                && ((studentsFromDB.contains(student) && studentsFromDB.size() <= maxGroupSize)
+                        || (!studentsFromDB.contains(student) && studentsFromDB.size() < maxGroupSize))) {
+            return true;
+        } else {
             throw new GroupIsFullException();
         }
     }
-    
+
     private boolean areCoursesWithinLimits(Student student) {
-        if( student.getCourses().size() <= maxCoursePerStudent) {
+        if (student.getCourses().size() <= maxCoursePerStudent) {
             return true;
-        }else {
+        } else {
             throw new TooMuchCoursesException();
         }
+    }
+
+    public void setMaxGroupSize(int size) {
+        this.maxGroupSize = size;
+    }
+
+    public void setMaxCoursesPerStudent(int size) {
+        this.maxCoursePerStudent = size;
     }
 }
