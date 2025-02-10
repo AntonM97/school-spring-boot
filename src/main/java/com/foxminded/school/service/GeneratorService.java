@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.ResourceFileReader;
-import com.foxminded.school.exceptions.GroupIsFullException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
@@ -49,27 +48,13 @@ public class GeneratorService {
         groups.stream().forEach(groupService::create);
 
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
-        groups.stream().flatMap(g -> g.getStudents().stream()).forEach(s -> {
-            try {
-                studentService.update(s);
-            } catch (GroupIsFullException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
-        });
+        groups.stream().flatMap(g -> g.getStudents().stream()).forEach(s -> studentService.update(s));
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.stream().forEach(courseService::create);
 
         List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(students, courses,
                 maxCoursesPerStudent);
-        studentsWithCourses.forEach(s -> {
-            try {
-                studentService.update(s);
-            } catch (GroupIsFullException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
-        });
+        studentsWithCourses.forEach(s -> studentService.update(s));
     }
 }
