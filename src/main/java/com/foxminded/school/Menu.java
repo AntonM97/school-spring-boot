@@ -24,7 +24,8 @@ public class Menu {
 
     private static final String NEW_LINE = System.lineSeparator();
     private static final String NO_STUDENT_PATTERN = "Student with id \"%d\" doesn't exist.";
-    private static final String NO_COURSE_PATTERN = "Course with id \"%d\" doesn't exist.";
+    private static final String NO_SUCH_COURSE_PATTERN = "Course with id \"%d\" doesn't exist.";
+    private static final String TOO_MANY_COURSES = "You can't add more than %d courses";
     private static final String WRITE_STUDENT_ID = "Write id of a student:";
 
     @Value("${generator.max-courses-per-student}")
@@ -138,7 +139,7 @@ public class Menu {
 
             students.stream().map(s -> s.getFirstName() + " " + s.getLastName()).forEach(System.out::println);
         } else {
-            System.out.printf(NO_COURSE_PATTERN, courseId);
+            System.out.printf(NO_SUCH_COURSE_PATTERN, courseId);
         }
     }
 
@@ -168,12 +169,11 @@ public class Menu {
                 try {
                     studentService.update(student);
                 } catch (TooMuchCoursesException e) {
-                    // TODO: handle exception
+                    System.out.printf(TOO_MANY_COURSES, maxCoursePerStudent);
                 }
-
                 System.out.println("student was added to course with success.");
             } else {
-                System.out.printf(NO_COURSE_PATTERN, courseId);
+                System.out.printf(NO_SUCH_COURSE_PATTERN, courseId);
             }
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
@@ -194,11 +194,7 @@ public class Menu {
             System.out.println("Which one should be removed?");
             int courseId = scanner.nextInt();
             student.getCourses().removeIf(c -> c.getId() == courseId);
-            try {
                 studentService.update(student);
-            } catch (GroupIsFullException e) {
-                // TODO: handle exception
-            }
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
