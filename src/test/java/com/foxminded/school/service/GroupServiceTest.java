@@ -57,12 +57,25 @@ class GroupServiceTest {
     }
 
     @Test
-    void update() {
-        Group group = getGroup();
+    void update_shouldUpdateGroup_whenGroupIdIsTheSame() {
+        Group group = new Group(1, "CS-23");
 
+        when(groupDao.getByName("CS-23")).thenReturn(group);
         groupService.update(group);
 
         verify(groupDao).update(group);
+    }
+    
+    @Test
+    void update_shouldNotUpdateGroup_whenGroupWithGivenNameAlreadyExists() {
+        Group groupUpdate = new Group(1, "CS-23");
+        Group groupFromDB = new Group(2, "CS-23");
+        
+        when(groupDao.getByName("CS-23")).thenReturn(groupFromDB);
+        groupService.update(groupUpdate);
+
+        verify(groupDao).getByName("CS-23");
+        verifyNoMoreInteractions(groupDao);
     }
 
     @Test

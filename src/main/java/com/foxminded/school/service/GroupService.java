@@ -45,6 +45,11 @@ public class GroupService {
     }
 
     private boolean isUnique(Group group) {
-        return groupDao.getByName(group.getName()) == null;
+        Group groupFromDB = groupDao.getByName(group.getName());
+        if(group.getId() != 0) {
+            return groupFromDB.getId() == group.getId();
+        }else {
+            return groupFromDB == null;
+        }
     }
 }
