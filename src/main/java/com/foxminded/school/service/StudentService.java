@@ -16,9 +16,9 @@ import com.foxminded.school.model.Student;
 @Service
 public class StudentService {
 
-    @Value("${generator.max-courses-per-student}")
+    @Value("${generate-dummy-data.max-courses-per-student}")
     private int maxCoursePerStudent;
-    @Value("${generator.max-group-size}")
+    @Value("${generate-dummy-data.max-group-size}")
     private int maxGroupSize;
 
     private StudentDao studentDao;

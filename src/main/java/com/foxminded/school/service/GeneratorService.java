@@ -13,15 +13,15 @@ import com.foxminded.school.model.Student;
 @Service
 public class GeneratorService {
 
-    @Value("${generate-dammy-data.groups-quantity}")
+    @Value("${generate-dummy-data.groups-quantity}")
     private int groupsQuantity;
-    @Value("${generate-dammy-data.students-quantity}")
+    @Value("${generate-dummy-data.students-quantity}")
     private int studentsQuantity;
-    @Value("${generate-dammy-data.min-group-size}")
+    @Value("${generate-dummy-data.min-group-size}")
     private int minGroupSize;
-    @Value("${generate-dammy-data.max-group-size}")
+    @Value("${generate-dummy-data.max-group-size}")
     private int maxGroupSize;
-    @Value("${generate-dammy-data.max-courses-per-student}")
+    @Value("${generate-dummy-data.max-courses-per-student}")
     private int maxCoursesPerStudent;
 
     private ResourceFileReader reader;
