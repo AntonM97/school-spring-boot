@@ -41,11 +41,11 @@ public class CourseService {
     }
 
     private boolean isUnique(Course course) {
+        Course courseFromDB = courseDao.getByName(course.getName());
         if (course.getId() != 0) {
-            Course courseFromDB = courseDao.getByName(course.getName());
             return courseFromDB.getId() == course.getId();
         } else {
-            return courseDao.getByName(course.getName()) == null;
+            return courseFromDB == null;
         }
     }
 }
