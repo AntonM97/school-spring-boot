@@ -28,7 +28,7 @@ class CourseServiceTest {
     void getAllCourses() {
         // given
         List<Course> expected = new ArrayList<Course>();
-        expected.add(new Course());
+        expected.add(new Course(1, "test course"));
         when(courseDao.getAll()).thenReturn(expected);
 
         List<Course> actual = courseService.getAllCourses();
@@ -92,7 +92,7 @@ class CourseServiceTest {
     @Test
     void getByStudentId() {
         List<Course> expected = new ArrayList<Course>();
-        expected.add(new Course());
+        expected.add(new Course(1, "test course"));
         when(courseDao.getByStudentId(1)).thenReturn(expected);
 
         List<Course> actual = courseService.getByStudentId(1);
