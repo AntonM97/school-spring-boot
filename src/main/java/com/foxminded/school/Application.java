@@ -13,7 +13,7 @@ public class Application implements ApplicationRunner {
     private Menu menu;
     private GeneratorService generator;
 
-    @Value("${generate-dammy-data.enabled}")
+    @Value("${generate-dummy-data.enabled}")
     private boolean isDataGenerationEnabled;
     
 
