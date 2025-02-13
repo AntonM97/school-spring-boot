@@ -10,24 +10,28 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.foxminded.school.ResourceFileReader;
-import com.foxminded.school.dao.CourseDao;
-import com.foxminded.school.dao.GroupDao;
-import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @ExtendWith(MockitoExtension.class)
-class GeneratorServiceTest {
+class GeneratorServiceTest extends ReflectionTestUtils {
+
+    private int groupsQuantity = 1;
+    private int studentsQuantity = 1;
+    private int minGroupSize = 1;
+    private int maxGroupSize = 3;
+    private int maxCoursesPerStudent = 3;
 
     @Mock
-    CourseDao courseDao;
+    CourseService courseService;
     @Mock
-    GroupDao groupDao;
+    GroupService groupService;
     @Mock
-    StudentDao studentDao;
+    StudentService studentService;
     @Mock
     RandomGenerator randomGenerator;
     @Mock
@@ -38,46 +42,45 @@ class GeneratorServiceTest {
 
     @Test
     void generate() {
-        int groupsQ = 1;
-        int studentsQ = 1;
-        int minGroupSize = 1;
-        int maxGroupSize = 30;
-        int maxCoursePerStudent = 3;
+        setField(generatorService, "groupsQuantity", groupsQuantity);
+        setField(generatorService, "studentsQuantity", studentsQuantity);
+        setField(generatorService, "minGroupSize", minGroupSize);
+        setField(generatorService, "maxGroupSize", maxGroupSize);
+        setField(generatorService, "maxCoursesPerStudent", maxCoursesPerStudent);
 
         List<String> firstNames = Arrays.asList("A");
         List<String> lastNames = Arrays.asList("B");
-        List<String> courseNames = Arrays.asList("DS_testDescription");
 
         Student student = new Student(1, "A", "B");
         List<Student> students = Arrays.asList(student);
         when(reader.readToList("first_names.txt")).thenReturn(firstNames);
         when(reader.readToList("second_names.txt")).thenReturn(lastNames);
-        when(randomGenerator.generateStudents(firstNames, lastNames, studentsQ)).thenReturn(students);
+        when(randomGenerator.generateStudents(firstNames, lastNames, studentsQuantity)).thenReturn(students);
 
+        List<String> courseNames = Arrays.asList("TestCourseName_testDescription");
         when(reader.readToList("courses.txt")).thenReturn(courseNames);
 
         Group group = new Group(1, "AF-23");
         student.setGroup(group);
         group.getStudents().add(student);
         List<Group> groups = Arrays.asList(group);
-        when(randomGenerator.generateGroups(groupsQ)).thenReturn(groups);
+        when(randomGenerator.generateGroups(groupsQuantity)).thenReturn(groups);
 
         Course course = new Course(1, "TestCourse");
         List<Course> courses = Arrays.asList(course);
         student.getCourses().add(course);
         when(reader.readToList("courses.txt")).thenReturn(courseNames);
         when(randomGenerator.generateCourses(courseNames)).thenReturn(courses);
-        when(randomGenerator.addCoursesToStudents(students, courses, maxCoursePerStudent)).thenReturn(students);
+        when(randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent)).thenReturn(students);
 
         generatorService.generate();
 
-        verify(studentDao).create(student);
-        verify(groupDao).create(group);
+        verify(studentService).create(student);
+        verify(groupService).create(group);
         verify(randomGenerator).addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
-        verify(studentDao).update(student);
-        verify(courseDao).create(course);
-        verify(randomGenerator).addCoursesToStudents(students, courses, maxCoursePerStudent);
-        verify(studentDao).addStudentCourses(student.getId(), course.getId());
+        verify(courseService).create(course);
+        verify(randomGenerator).addCoursesToStudents(students, courses, maxCoursesPerStudent);
+        verify(studentService).update(student);
     }
 
 }
