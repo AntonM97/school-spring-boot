@@ -48,13 +48,11 @@ public class GeneratorService {
         groups.stream().forEach(groupService::create);
 
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
-        groups.stream().flatMap(g -> g.getStudents().stream()).forEach(s -> studentService.update(s));
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.stream().forEach(courseService::create);
 
-        List<Student> studentsWithCourses = randomGenerator.addCoursesToStudents(students, courses,
-                maxCoursesPerStudent);
-        studentsWithCourses.forEach(s -> studentService.update(s));
+        randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent);
+        students.forEach(s->studentService.update(s));
     }
 }
