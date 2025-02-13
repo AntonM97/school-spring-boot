@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
@@ -23,7 +24,7 @@ import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @ExtendWith(MockitoExtension.class)
-class StudentServiceTest {
+class StudentServiceTest extends ReflectionTestUtils {
 
     @Mock
     private StudentDao studentDao;
@@ -32,9 +33,6 @@ class StudentServiceTest {
 
     @InjectMocks
     StudentService studentService;
-
-    private int maxCoursePerStudent = 3;
-    private int maxGroupSize = 30;
 
     @Test
     void getAll() {
@@ -54,10 +52,8 @@ class StudentServiceTest {
         Group group = new Group(1, "MO-25");
         student.setGroup(group);
         group.getStudents().add(student);
-        student.setGroup(group);
         when(studentDao.getByGroupId(group.getId())).thenReturn(Arrays.asList(new Student(1, "B", "C")));
-        studentService.setMaxGroupSize(maxGroupSize);
-        studentService.setMaxCoursesPerStudent(maxCoursePerStudent);
+        setField(studentService, "maxGroupSize", 3);
         // when
         studentService.create(student);
         // then
@@ -66,14 +62,15 @@ class StudentServiceTest {
 
     @Test
     void create_shouldThrowGroupIsFullException_whenGroupHasMoreStudentsThanMaxAllowed() {
+        int maxGroupSize = 3;
         Group group = new Group(1, "MO-25");
         List<Student> mockStudentsFromDB = new ArrayList<>();
         for (int i = 1; i <= maxGroupSize; i++) {
             mockStudentsFromDB.add(new Student(i, String.valueOf(i), String.valueOf(i)));
         }
         group.setStudents(mockStudentsFromDB);
-        studentService.setMaxGroupSize(maxGroupSize);
         when(studentDao.getByGroupId(group.getId())).thenReturn(mockStudentsFromDB);
+        setField(studentService, "maxGroupSize", maxGroupSize);
 
         Student student = new Student("A", "B");
         group.getStudents().add(student);
@@ -94,19 +91,20 @@ class StudentServiceTest {
     @Test
     void create_shouldThrowStudentAlreadyExistsException_whenStudentWithSuchNameAreadyExists() {
         // given
-        Student student = new Student(1, "A", "B");
+        Student student = new Student(1, "testName", "testSurname");
         // given
-        when(studentDao.getByName("A", "B")).thenReturn(new Student(2, "A", "B"));
+        when(studentDao.getByName("testName", "testSurname")).thenReturn(new Student(2, "testName", "testSurname"));
         // then
-        assertThrows(StudentAlreadyExistsException.class, () -> studentService.create(student));
+        Exception thrown = assertThrows(StudentAlreadyExistsException.class, () -> studentService.create(student));
+        assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists in database."));
     }
 
     @Test
-    void create_shouldAddTheStudentAndItsCourses_whenCoursesAreLessThanMaxAllowed() {
+    void create_shouldAddTheStudentAndItsCourses_whenCoursesAreLessThanOrEqualMaxAllowed() {
         Student student = new Student(1, "A", "B");
         student.getCourses().addAll(Arrays.asList(new Course(1, "test course1"), new Course(2, "test course2"),
                 new Course(3, "test course3")));
-        studentService.setMaxCoursesPerStudent(maxCoursePerStudent);
+        setField(studentService, "maxCoursePerStudent", 3);
 
         studentService.create(student);
 
@@ -172,7 +170,7 @@ class StudentServiceTest {
         Course course = new Course(1, "C");
         student.getCourses().add(course);
         when(courseDao.getByStudentId(1)).thenReturn(new ArrayList<Course>());
-        studentService.setMaxCoursesPerStudent(maxCoursePerStudent);
+        setField(studentService, "maxCoursePerStudent", 3);
         // when
         studentService.update(student);
         // then
@@ -204,26 +202,29 @@ class StudentServiceTest {
 
     @Test
     void update_shouldThrowGroupIsFullException_whenStudentsInGroupAreMoreThanMaxAllowed() {
+        int maxGroupSize = 3;
         Student student = new Student(1, "A", "B");
         Group group = new Group(1, "testGroup");
-        for (int i = 1; i == maxGroupSize; i++) {
+        for (int i = 1; i <= 3; i++) {
             group.getStudents().add(new Student(i, String.valueOf(i), String.valueOf(i)));
         }
         group.getStudents().add(student);
         student.setGroup(group);
+        setField(studentService, "maxGroupSize", maxGroupSize);
 
         assertThrows(GroupIsFullException.class, () -> studentService.update(student));
     }
 
     @Test
     void update_shouldThrowStudentAlreadyExistsException_whenRenameToOneAlreadyExistingInDB() {
-        Student student = new Student(1, "A", "B");
+        Student student = new Student(1, "testName", "testSurname");
 
-        when(studentDao.getByName("A", "B")).thenReturn(student);
+        when(studentDao.getByName("testName", "testSurname")).thenReturn(student);
         studentService.update(student);
         verify(studentDao).update(student);
 
         when(studentDao.getByName(student.getFirstName(), student.getLastName())).thenReturn(new Student(2, "A", "B"));
-        assertThrows(StudentAlreadyExistsException.class, () -> studentService.update(student));
+        Exception thrown = assertThrows(StudentAlreadyExistsException.class, () -> studentService.update(student));
+        assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists in database."));
     }
 }
