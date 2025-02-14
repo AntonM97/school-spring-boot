@@ -2,6 +2,7 @@ package com.foxminded.school.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
@@ -24,7 +24,7 @@ import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
 @ExtendWith(MockitoExtension.class)
-class StudentServiceTest extends ReflectionTestUtils {
+class StudentServiceTest {
 
     @Mock
     private StudentDao studentDao;
