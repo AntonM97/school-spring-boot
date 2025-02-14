@@ -26,13 +26,12 @@ class GroupServiceTest {
 
     @Test
     void getAll() {
-        List<Group> expected = new ArrayList<Group>();
+        List<Group> expected = new ArrayList<>();
         expected.add(getGroup());
         when(groupDao.getAll()).thenReturn(expected);
 
         List<Group> actual = groupService.getAll();
 
-        verify(groupDao).getAll();
         assertEquals(expected, actual);
     }
 
@@ -43,7 +42,6 @@ class GroupServiceTest {
 
         Group actual = groupService.getById(1);
 
-        verify(groupDao).getById(1);
         assertEquals(expected, actual);
     }
 
@@ -65,17 +63,16 @@ class GroupServiceTest {
 
         verify(groupDao).update(group);
     }
-    
+
     @Test
     void update_shouldNotUpdateGroup_whenGroupWithGivenNameAlreadyExists() {
         Group groupUpdate = new Group(1, "CS-23");
         Group groupFromDB = new Group(2, "CS-23");
-        
+
         when(groupDao.getByName("CS-23")).thenReturn(groupFromDB);
         groupService.update(groupUpdate);
 
-        verify(groupDao).getByName("CS-23");
-        verifyNoMoreInteractions(groupDao);
+        verify(groupDao, never()).update(any(Group.class));
     }
 
     @Test
@@ -89,8 +86,16 @@ class GroupServiceTest {
 
     @Test
     void gerGroupsSmallerThan() {
-        groupService.getGroupsSmallerThan(20);
-        verify(groupDao).getGroupSmallerThanOrEqual(20);
+        int maxSize = 20;
+        List<Group> expected = new ArrayList<>();
+        for (int i = 1; i <= maxSize; i++) {
+            expected.add(new Group(i, String.valueOf(i)));
+        }
+        when(groupDao.getGroupSmallerThanOrEqual(maxSize)).thenReturn(expected);
+
+        List<Group> actual = groupService.getGroupsSmallerThan(20);
+
+        assertEquals(expected, actual);
     }
 
     private Group getGroup() {

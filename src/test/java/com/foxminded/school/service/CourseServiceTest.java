@@ -27,7 +27,7 @@ class CourseServiceTest {
     @Test
     void getAllCourses() {
         // given
-        List<Course> expected = new ArrayList<Course>();
+        List<Course> expected = new ArrayList<>();
         expected.add(new Course(1, "test course"));
         when(courseDao.getAll()).thenReturn(expected);
 
@@ -54,8 +54,7 @@ class CourseServiceTest {
         // when
         courseService.create(course);
         // then
-        verify(courseDao).getByName("CS");
-        verifyNoMoreInteractions(courseDao);
+        verify(courseDao, never()).create(any(Course.class));
 
     }
 
@@ -67,7 +66,7 @@ class CourseServiceTest {
         when(courseDao.getByName("CS")).thenReturn(courseFromDB);
         courseService.update(courseUpdate);
 
-        verifyNoMoreInteractions(courseDao);
+        verify(courseDao, never()).update(any(Course.class));
     }
 
     @Test
@@ -91,7 +90,7 @@ class CourseServiceTest {
 
     @Test
     void getByStudentId() {
-        List<Course> expected = new ArrayList<Course>();
+        List<Course> expected = new ArrayList<>();
         expected.add(new Course(1, "test course"));
         when(courseDao.getByStudentId(1)).thenReturn(expected);
 
