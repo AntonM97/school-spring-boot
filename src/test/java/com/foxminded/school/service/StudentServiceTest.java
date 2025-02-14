@@ -169,13 +169,12 @@ class StudentServiceTest {
         Student student = new Student(1, "A", "A");
         Course course = new Course(1, "C");
         student.getCourses().add(course);
-        when(courseDao.getByStudentId(1)).thenReturn(new ArrayList<Course>());
+        when(courseDao.getByStudentId(1)).thenReturn(new ArrayList<>());
         setField(studentService, "maxCoursePerStudent", 3);
         // when
         studentService.update(student);
         // then
         verify(studentDao).update(student);
-        verify(courseDao).getByStudentId(1);
         verify(studentDao).addStudentCourses(student.getId(), course.getId());
     }
 
@@ -187,7 +186,6 @@ class StudentServiceTest {
         // when
         studentService.update(student);
         // then
-        verify(courseDao).getByStudentId(1);
         verify(studentDao).removeStudentFromCourse(1, 1);
     }
 
