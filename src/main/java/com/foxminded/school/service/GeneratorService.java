@@ -53,6 +53,6 @@ public class GeneratorService {
         courses.stream().forEach(courseService::create);
 
         randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent);
-        students.forEach(s->studentService.update(s));
+        students.forEach(s -> studentService.update(s));
     }
 }
