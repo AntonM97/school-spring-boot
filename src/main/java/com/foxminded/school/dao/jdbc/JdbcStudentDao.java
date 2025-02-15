@@ -19,6 +19,10 @@ public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
     private static final String QUERY_BY_ID = "SELECT * FROM students WHERE student_id=?";
+    private static final String QUERY_BY_NAME = "SELECT * FROM students WHERE first_name=?, last_name = ?";
+    private static final String QUERY_BY_COURSE_ID = "SELECT s.student_id, s.group_id, s.first_name, s.last_name FROM students s "
+            + "JOIN students_courses sc ON s.student_id = sc.student_id WHERE sc.course_id = ?";
+    private static final String QUERY_BY_GROUP_ID = "SELECT * FROM students WHERE group_id = ?";
     private static final String STUDENT_INSERTION = "INSERT INTO students (first_name, last_name, group_id) VALUES (?, ?, ?)";
     private static final String STUDENT_UPDATE = "UPDATE students SET first_name=?, last_name=?, group_id=?  WHERE student_id=?";
     private static final String STUDENT_DELETE_BY_ID = "DELETE FROM students WHERE student_id = ?";
@@ -47,6 +51,16 @@ public class JdbcStudentDao implements StudentDao {
     @Override
     public List<Student> getAll() {
         return jdbcTemplate.query(QUERY_ALL, studentRowMapper);
+    }
+
+    @Override
+    public Student getById(int id) {
+        return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
+    }
+
+    @Override
+    public List<Student> getByCourseId(int courseId) {
+        return jdbcTemplate.query(QUERY_BY_COURSE_ID, studentRowMapper, courseId);
     }
 
     @Override
@@ -89,8 +103,13 @@ public class JdbcStudentDao implements StudentDao {
     }
 
     @Override
-    public void addStudentCourses(int studentId, int courseId) {
-        jdbcTemplate.update(INSERT_STUDENTS_COURSES, studentId, courseId);
+    public void deleteById(int id) {
+        jdbcTemplate.update(STUDENT_DELETE_BY_ID, id);
+    }
+
+    @Override
+    public int addStudentCourses(int studentId, int courseId) {
+        return jdbcTemplate.update(INSERT_STUDENTS_COURSES, studentId, courseId);
     }
 
     @Override
@@ -99,7 +118,12 @@ public class JdbcStudentDao implements StudentDao {
     }
 
     @Override
-    public Student getById(int id) {
-        return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
+    public Student getByName(String name, String surname) {
+        return jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
+    }
+
+    @Override
+    public List<Student> getByGroupId(int groupId) {
+        return jdbcTemplate.query(QUERY_BY_GROUP_ID, studentRowMapper);
     }
 }

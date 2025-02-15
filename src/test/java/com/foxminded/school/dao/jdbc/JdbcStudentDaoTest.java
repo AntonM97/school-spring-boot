@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console.dao.jdbc;
+package com.foxminded.school.dao.jdbc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -17,8 +17,6 @@ import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
-import com.foxminded.school.dao.jdbc.JdbcGroupDao;
-import com.foxminded.school.dao.jdbc.JdbcStudentDao;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
@@ -36,6 +34,16 @@ class JdbcStudentDaoTest extends TestcontainerTest {
     private JdbcStudentDao studentDao;
 
     @Test
+    void getAll_shouldReturnListOfStudents() {
+        // given
+        List<Student> expected = Arrays.asList(new Student(1, "A", "A", new Group(1, "G")), new Student(2, "S", "S"));
+        // when
+        List<Student> actual = studentDao.getAll();
+        // then
+        assertEquals(expected, actual);
+    }
+    
+    @Test
     void getById() {
         // given
         Student expected = new Student(1, "A", "A", new Group(1, "G"));
@@ -44,14 +52,14 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // then
         assertEquals(expected, actual);
     }
-
+    
     @Test
-    void getAll_shouldReturnListOfStudents() {
-        // given
-        List<Student> expected = Arrays.asList(new Student(1, "A", "A", new Group(1, "G")), new Student(2, "S", "S"));
-        // when
-        List<Student> actual = studentDao.getAll();
-        // then
+    void getByCourseId_shouldReturnListOfStudents_whenCoursesAreAssigned() {
+        //given
+        List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
+        //when
+        List<Student> actual = studentDao.getByCourseId(1);
+        //then
         assertEquals(expected, actual);
     }
 
@@ -110,6 +118,16 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.delete(student);
         // then
+        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+    }
+    
+    @Test
+    void deleteById() {
+        //given
+        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students");
+        //when
+        studentDao.deleteById(1);
+        //then
         assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
 

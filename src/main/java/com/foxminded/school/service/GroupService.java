@@ -1,0 +1,55 @@
+package com.foxminded.school.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.model.Group;
+
+@Service
+public class GroupService {
+
+    private GroupDao groupDao;
+
+    public GroupService(GroupDao groupDao) {
+        this.groupDao = groupDao;
+    }
+
+    public List<Group> getAll() {
+        return groupDao.getAll();
+    }
+
+    public Group getById(int id) {
+        return groupDao.getById(id);
+    }
+
+    public void create(Group group) {
+        if (isUnique(group)) {
+            groupDao.create(group);
+        }
+    }
+
+    public void update(Group group) {
+        if (isUnique(group)) {
+            groupDao.update(group);
+        }
+    }
+
+    public void delete(Group group) {
+        groupDao.delete(group);
+    }
+
+    public List<Group> getGroupsSmallerThan(int groupSize) {
+        return groupDao.getGroupSmallerThanOrEqual(groupSize);
+    }
+
+    private boolean isUnique(Group group) {
+        Group groupFromDB = groupDao.getByName(group.getName());
+        if(group.getId() != 0) {
+            return groupFromDB.getId() == group.getId();
+        }else {
+            return groupFromDB == null;
+        }
+    }
+}

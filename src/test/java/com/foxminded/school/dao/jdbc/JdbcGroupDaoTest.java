@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console.dao.jdbc;
+package com.foxminded.school.dao.jdbc;
 
 import static org.junit.Assert.assertEquals;
 
@@ -17,7 +17,6 @@ import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
-import com.foxminded.school.dao.jdbc.JdbcGroupDao;
 import com.foxminded.school.model.Group;
 
 @SqlMergeMode(MergeMode.MERGE)

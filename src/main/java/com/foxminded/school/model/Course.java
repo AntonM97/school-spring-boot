@@ -11,6 +11,10 @@ public class Course {
     public Course() {
     }
 
+    public Course(String name) {
+        this.name = name;
+    }
+
     public Course(int id, String name) {
         this.id = id;
         this.name = name;
@@ -60,7 +64,12 @@ public class Course {
         if (getClass() != obj.getClass())
             return false;
         Course other = (Course) obj;
-        return Objects.equals(description, other.description) || id == other.id || name.equals(other.name);
+        return Objects.equals(description, other.description) && id == other.id && name.equals(other.name);
+    }
+
+    @Override
+    public String toString() {
+        return "Course [id=" + id + ", name=" + name + ", description=" + description + "]";
     }
 
 }

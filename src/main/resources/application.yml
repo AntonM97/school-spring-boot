@@ -7,3 +7,11 @@ spring:
         url: jdbc:postgresql://localhost:5433/school_db
         username: postgres
         password: password
+        
+generate-dummy-data:
+     enabled: false
+     groups-quantity: 10
+     students-quantity: 200
+     min-group-size: 10
+     max-group-size: 30
+     max-courses-per-student: 33

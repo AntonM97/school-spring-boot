@@ -1,4 +1,4 @@
-package com.foxminded.school.spring.console.dao.jdbc;
+package com.foxminded.school.dao.jdbc;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -15,7 +15,6 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 import java.util.Arrays;
 import java.util.List;
 
-import com.foxminded.school.dao.jdbc.JdbcCourseDao;
 import com.foxminded.school.model.Course;
 
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
@@ -65,7 +64,7 @@ class JdbcCourseDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void create_shouldAddCoursesWithoutDescription() {
+    void create_shouldAddCoursesEvenWithoutDescription() {
         int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
         Course course = new Course();
         course.setName("C3");

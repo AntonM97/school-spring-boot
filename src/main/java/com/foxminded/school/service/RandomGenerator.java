@@ -1,20 +1,19 @@
-package com.foxminded.school;
+package com.foxminded.school.service;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
-@Component
+@Service
 public class RandomGenerator {
 
     private static final String FORMATTING_PATTERN = "%s%s-%02d";
@@ -22,10 +21,10 @@ public class RandomGenerator {
     private static Random random = new Random();
 
     public List<Group> generateGroups(int quantity) {
-        return Stream.generate(() -> new Group(generateGroupName())).limit(quantity).collect(Collectors.toList());
+        return Stream.generate(() -> new Group(generateGroupName())).limit(quantity).toList();
     }
 
-    public String generateGroupName() {
+    private String generateGroupName() {
         return String.format(FORMATTING_PATTERN, (char) (random.nextInt(26) + 'A'), (char) (random.nextInt(26) + 'A'),
                 random.nextInt(99));
     }
@@ -36,7 +35,7 @@ public class RandomGenerator {
             student.setFirstName(firstNames.get(random.nextInt(firstNames.size())));
             student.setLastName(lastNames.get(random.nextInt(lastNames.size())));
             return student;
-        }).limit(quantity).collect(Collectors.toList());
+        }).limit(quantity).toList();
     }
 
     public List<Course> generateCourses(List<String> courseName) {
@@ -46,7 +45,7 @@ public class RandomGenerator {
             course.setName(lines[0]);
             course.setDescription(lines[1]);
             return course;
-        }).collect(Collectors.toList());
+        }).toList();
     }
 
     public void addStudentsToGroups(List<Group> groups, List<Student> students, int min, int max) {
@@ -84,6 +83,6 @@ public class RandomGenerator {
             }
             student.setCourses(selectedCourses);
             return student;
-        }).collect(Collectors.toList());
+        }).toList();
     }
 }

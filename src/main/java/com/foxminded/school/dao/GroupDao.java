@@ -6,5 +6,7 @@ import com.foxminded.school.model.Group;
 
 public interface GroupDao extends GenericDao<Group> {
 
-    public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity);
+    Group getByName(String name);
+
+    List<Group> getGroupSmallerThanOrEqual(int studentsQuantity);
 }

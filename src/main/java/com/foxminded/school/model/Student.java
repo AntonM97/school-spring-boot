@@ -29,6 +29,11 @@ public class Student {
         this.group = group;
     }
 
+    public Student(String firstName, String lastName) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
+
     public int getId() {
         return id;
     }
@@ -84,6 +89,12 @@ public class Student {
             return false;
         Student other = (Student) obj;
         return id == other.id && firstName.equals(other.firstName) && lastName.equals(other.lastName);
+    }
+
+    @Override
+    public String toString() {
+        return "Student [id=" + id + ", firstName=" + firstName + ", lastName=" + lastName + ", group=" + group
+                + ", courses=" + courses + "]";
     }
 
 }
