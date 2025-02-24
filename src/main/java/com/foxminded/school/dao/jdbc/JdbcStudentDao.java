@@ -19,7 +19,7 @@ public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
     private static final String QUERY_BY_ID = "SELECT * FROM students WHERE student_id=?";
-    private static final String QUERY_BY_NAME = "SELECT * FROM students WHERE first_name=?, last_name = ?";
+    private static final String QUERY_BY_NAME = "SELECT * FROM students WHERE first_name=? AND last_name = ?";
     private static final String QUERY_BY_COURSE_ID = "SELECT s.student_id, s.group_id, s.first_name, s.last_name FROM students s "
             + "JOIN students_courses sc ON s.student_id = sc.student_id WHERE sc.course_id = ?";
     private static final String QUERY_BY_GROUP_ID = "SELECT * FROM students WHERE group_id = ?";

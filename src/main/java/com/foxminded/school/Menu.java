@@ -28,9 +28,9 @@ public class Menu {
     private static final String TOO_MANY_COURSES = "You can't add more than %d courses";
     private static final String WRITE_STUDENT_ID = "Write id of a student:";
 
-    @Value("${generator.max-courses-per-student}")
+    @Value("${generate-dummy-data.max-courses-per-student}")
     private int maxCoursePerStudent;
-    @Value("${generator.max-group-size}")
+    @Value("${generate-dummy-data.max-group-size}")
     private int maxGroupSize;
 
     private GroupService groupService;
