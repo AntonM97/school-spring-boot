@@ -71,8 +71,10 @@ public class StudentService {
 
     private boolean isUnique(Student student) {
         Student studentFromDB = studentDao.getByName(student.getFirstName(), student.getLastName());
-        if (studentFromDB == null || (student.getId() != 0 && student.getId() == studentFromDB.getId())) {
+        if (studentFromDB.getId() != 0 && student.getId() == studentFromDB.getId()) {
             return true;
+        }else if(studentFromDB.getId() == 0) {
+                return true;
         } else {
             throw new StudentAlreadyExistsException(String.format("Student with name %s %s already exists in database.", student.getFirstName(), student.getLastName()));
         }

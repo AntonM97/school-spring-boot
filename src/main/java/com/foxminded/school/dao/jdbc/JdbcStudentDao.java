@@ -4,6 +4,7 @@ import java.sql.PreparedStatement;
 import java.util.List;
 
 import org.springframework.asm.Type;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -119,7 +120,13 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public Student getByName(String name, String surname) {
-        return jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
+        Student student;
+        try {
+            student = jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
+        }catch(EmptyResultDataAccessException e) {
+            student = new Student();
+        }
+        return student;
     }
 
     @Override
