@@ -127,13 +127,6 @@ class StudentServiceTest {
     }
 
     @Test
-    void checkIfExistById() {
-        studentService.checkIfExistById(1);
-
-        verify(studentDao).getById(1);
-    }
-
-    @Test
     void getStudentByCourse() {
         // given
         Course course = new Course(1, "Test Course");

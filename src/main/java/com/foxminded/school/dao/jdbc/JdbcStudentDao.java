@@ -56,7 +56,13 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public Student getById(int id) {
-        return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
+        Student student;
+        try {
+            student = jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
+        }catch (EmptyResultDataAccessException e) {
+            student = new Student();
+        }
+        return student;
     }
 
     @Override
@@ -131,6 +137,6 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public List<Student> getByGroupId(int groupId) {
-        return jdbcTemplate.query(QUERY_BY_GROUP_ID, studentRowMapper);
+        return jdbcTemplate.query(QUERY_BY_GROUP_ID, studentRowMapper, groupId);
     }
 }

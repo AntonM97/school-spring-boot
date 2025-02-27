@@ -57,10 +57,6 @@ public class StudentService {
         studentDao.deleteById(id);
     }
 
-    public Student checkIfExistById(int id) {
-        return studentDao.getById(id);
-    }
-
     public List<Student> getStudentsByCourse(Course course) {
         return studentDao.getByCourseId(course.getId());
     }

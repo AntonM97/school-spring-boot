@@ -108,8 +108,8 @@ public class Menu {
         System.out.print(WRITE_STUDENT_ID);
         int studentId = scanner.nextInt();
 
-        Student studentToDelete = studentService.checkIfExistById(studentId);
-        if (studentToDelete != null) {
+        Student studentToDelete = studentService.getById(studentId);
+        if (studentToDelete.getId() != 0) {
             String question = String.format("Are you sure that you want remove %d %s %s?  (y/n)%s",
                     studentToDelete.getId(), studentToDelete.getFirstName(), studentToDelete.getLastName(), NEW_LINE);
             System.out.println(question);
@@ -125,7 +125,7 @@ public class Menu {
 
     public void getStudentsWithCourse() {
         String formatting = "%d %s";
-        List<Course> allCourses = courseService.getAllCourses();
+        List<Course> allCourses = courseService.getAll();
         String coursesOrderedById = allCourses.stream().sorted(Comparator.comparing(Course::getId))
                 .map(c -> String.format(formatting, c.getId(), c.getName())).collect(Collectors.joining());
         System.out.println(coursesOrderedById);
@@ -150,13 +150,13 @@ public class Menu {
 
         Student student = studentService.getById(studentId);
 
-        if (student != null) {
+        if (student.getId() != 0) {
             List<Course> frequentedAlready = courseService.getByStudentId(studentId);
             System.out.println(student.getFirstName() + " " + student.getLastName() + " frequented:"
                     + frequentedAlready.stream().map(c -> c.getId() + c.getName() + " ").collect(Collectors.joining()));
             System.out.println("You can insert one of these:");
 
-            List<Course> allCourses = courseService.getAllCourses();
+            List<Course> allCourses = courseService.getAll();
 
             allCourses.stream().filter(c -> !frequentedAlready.contains(c))
                     .sorted(Comparator.comparingInt(Course::getId)).map(c -> c.getId() + ". " + c.getName())
@@ -184,8 +184,8 @@ public class Menu {
         System.out.print(WRITE_STUDENT_ID);
         int studentId = scanner.nextInt();
 
-        Student student = studentService.checkIfExistById(studentId);
-        if (student != null) {
+        Student student = studentService.getById(studentId);
+        if (student.getId() != 0) {
             List<Course> coursesOfStudent = courseService.getByStudentId(studentId);
 
             System.out.println("Already frequented:");
