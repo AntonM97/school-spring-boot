@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.dao.CourseDao;
+import com.foxminded.school.exceptions.CourseAlreadyExistsException;
 import com.foxminded.school.model.Course;
 
 @Service
@@ -42,10 +43,12 @@ public class CourseService {
 
     private boolean isUnique(Course course) {
         Course courseFromDB = courseDao.getByName(course.getName());
-        if (course.getId() != 0) {
-            return courseFromDB.getId() == course.getId();
+        if (courseFromDB.getId() != 0 && courseFromDB.getId() == course.getId()) {
+            return true;
+        } else if (courseFromDB.getId() == 0){
+            return true;
         } else {
-            return courseFromDB == null;
+            throw new CourseAlreadyExistsException(String.format("Course with name %s already exists in database.", course.getName()));
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.foxminded.school.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.exceptions.GroupAlreadyExistsException;
 import com.foxminded.school.model.Group;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,6 +51,7 @@ class GroupServiceTest {
     void create() {
         Group group = new Group("CS-34");
 
+        when(groupDao.getByName("CS-34")).thenReturn(new Group());
         groupService.create(group);
 
         verify(groupDao).create(group);
@@ -65,14 +68,13 @@ class GroupServiceTest {
     }
 
     @Test
-    void update_shouldNotUpdateGroup_whenGroupWithGivenNameAlreadyExists() {
+    void update_shouldThrowGroupAlreadyExistsException_whenGroupWithGivenNameAlreadyExists() {
         Group groupUpdate = new Group(1, "CS-23");
         Group groupFromDB = new Group(2, "CS-23");
 
         when(groupDao.getByName("CS-23")).thenReturn(groupFromDB);
-        groupService.update(groupUpdate);
 
-        verify(groupDao, never()).update(any(Group.class));
+        assertThrows(GroupAlreadyExistsException.class, () -> groupService.update(groupUpdate));
     }
 
     @Test

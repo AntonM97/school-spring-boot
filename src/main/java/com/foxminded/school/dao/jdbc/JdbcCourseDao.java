@@ -3,6 +3,7 @@ package com.foxminded.school.dao.jdbc;
 import java.sql.PreparedStatement;
 import java.util.List;
 
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -78,6 +79,12 @@ public class JdbcCourseDao implements CourseDao {
 
     @Override
     public Course getByName(String name) {
-        return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
+        Course course;
+        try {
+            course = jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
+        }catch (EmptyResultDataAccessException e) {
+            course = new Course();
+        }
+        return course;
     }
 }

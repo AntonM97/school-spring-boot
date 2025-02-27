@@ -3,6 +3,7 @@ package com.foxminded.school.dao.jdbc;
 import java.sql.PreparedStatement;
 import java.util.List;
 
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -76,6 +77,12 @@ public class JdbcGroupDao implements GroupDao {
 
     @Override
     public Group getByName(String name) {
-        return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
+        Group group;
+        try {
+            group = jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
+        } catch (EmptyResultDataAccessException e) {
+            group = new Group();
+        }
+        return group;
     }
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.exceptions.GroupAlreadyExistsException;
 import com.foxminded.school.model.Group;
 
 @Service
@@ -46,10 +47,12 @@ public class GroupService {
 
     private boolean isUnique(Group group) {
         Group groupFromDB = groupDao.getByName(group.getName());
-        if(group.getId() != 0) {
-            return groupFromDB.getId() == group.getId();
+        if(groupFromDB.getId() != 0 && groupFromDB.getId() == group.getId()) {
+            return true;
+        }else if(groupFromDB.getId() == 0) {
+            return true;
         }else {
-            return groupFromDB == null;
+            throw new GroupAlreadyExistsException();
         }
     }
 }

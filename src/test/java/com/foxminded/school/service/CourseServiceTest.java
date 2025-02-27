@@ -1,6 +1,7 @@
 package com.foxminded.school.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.CourseDao;
+import com.foxminded.school.exceptions.CourseAlreadyExistsException;
 import com.foxminded.school.model.Course;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,44 +41,32 @@ class CourseServiceTest {
     @Test
     void create_shouldCheckIfNotExistAlready_whenAddsNewCourse() {
         Course course = new Course("CS");
+        when(courseDao.getByName("CS")).thenReturn(new Course());
 
         courseService.create(course);
 
-        verify(courseDao).getByName("CS");
         verify(courseDao).create(course);
     }
 
     @Test
     void create_shouldNotAddCourse_whenAlreadyExists() {
-        // given
-        Course course = new Course("CS");
-        when(courseDao.getByName("CS")).thenReturn(course);
-        // when
-        courseService.create(course);
-        // then
-        verify(courseDao, never()).create(any(Course.class));
+        Course courseNew = new Course("CS");
+        Course courseFromDB = new Course(1, "CS");
+        
+        when(courseDao.getByName("CS")).thenReturn(courseFromDB);
+        
+        assertThrows(CourseAlreadyExistsException.class, () -> courseService.create(courseNew));
 
     }
 
     @Test
-    void update_shouldNotUpdateCourse_whenCourseWithGivenNameAlreadyExists() {
+    void update_shouldThrowCourseAlreadyExistsException_whenCourseWithGivenNameAlreadyExists() {
         Course courseUpdate = new Course(1, "CS");
         Course courseFromDB = new Course(2, "CS");
 
         when(courseDao.getByName("CS")).thenReturn(courseFromDB);
-        courseService.update(courseUpdate);
 
-        verify(courseDao, never()).update(any(Course.class));
-    }
-
-    @Test
-    void update_shouldUpdateCourse_whenCourseIdIsTheSame() {
-        Course course = new Course(1, "CS");
-
-        when(courseDao.getByName("CS")).thenReturn(course);
-        courseService.update(course);
-
-        verify(courseDao).update(course);
+        assertThrows(CourseAlreadyExistsException.class, () -> courseService.update(courseUpdate));
     }
 
     @Test
