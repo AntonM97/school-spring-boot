@@ -152,6 +152,7 @@ public class Menu {
 
         if (student.getId() != 0) {
             List<Course> frequentedAlready = courseService.getByStudentId(studentId);
+            student.setCourses(frequentedAlready);
             System.out.println(student.getFirstName() + " " + student.getLastName() + " frequented:"
                     + frequentedAlready.stream().map(c -> c.getId() + c.getName() + " ").collect(Collectors.joining()));
             System.out.println("You can insert one of these:");
@@ -187,14 +188,16 @@ public class Menu {
         Student student = studentService.getById(studentId);
         if (student.getId() != 0) {
             List<Course> coursesOfStudent = courseService.getByStudentId(studentId);
+            student.setCourses(coursesOfStudent);
 
             System.out.println("Already frequented:");
             coursesOfStudent.stream().map(c -> c.getId() + ". " + c.getName() + NEW_LINE).forEach(System.out::println);
 
             System.out.println("Which one should be removed?");
             int courseId = scanner.nextInt();
+            scanner.nextLine();
             student.getCourses().removeIf(c -> c.getId() == courseId);
-                studentService.update(student);
+            studentService.update(student);
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
