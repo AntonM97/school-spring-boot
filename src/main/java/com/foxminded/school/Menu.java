@@ -168,6 +168,7 @@ public class Menu {
             Course course = allCourses.stream().filter(c -> c.getId() == courseId).findAny().orElse(null);
             if (course != null) {
                 try {
+                    student.getCourses().add(course);
                     studentService.update(student);
                 } catch (TooMuchCoursesException e) {
                     System.out.printf(TOO_MANY_COURSES, maxCoursePerStudent);
