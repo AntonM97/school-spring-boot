@@ -17,7 +17,7 @@ public class CourseService {
         this.courseDao = courseDao;
     }
 
-    public List<Course> getAllCourses() {
+    public List<Course> getAll() {
         return courseDao.getAll();
     }
 

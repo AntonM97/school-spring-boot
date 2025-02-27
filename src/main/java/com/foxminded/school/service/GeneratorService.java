@@ -43,8 +43,7 @@ public class GeneratorService {
     }
 
     public void generate() {
-        List<Student> students = studentService.getAll();
-/*        List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
+        List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), studentsQuantity);
         students.stream().forEach(s -> {
             try {
@@ -60,8 +59,6 @@ public class GeneratorService {
             } catch (GroupAlreadyExistsException e) {
             }
         });
-*/
-        List<Group> groups = groupService.getAll();
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));

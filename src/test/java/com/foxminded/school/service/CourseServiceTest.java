@@ -33,7 +33,7 @@ class CourseServiceTest {
         expected.add(new Course(1, "test course"));
         when(courseDao.getAll()).thenReturn(expected);
 
-        List<Course> actual = courseService.getAllCourses();
+        List<Course> actual = courseService.getAll();
 
         assertEquals(expected, actual);
     }
