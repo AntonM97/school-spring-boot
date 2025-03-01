@@ -34,7 +34,8 @@ public class StudentService {
     }
 
     public void create(Student student) {
-        if (isUnique(student) && (student.getGroup()==null || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
+        if (isUnique(student) && (student.getGroup() == null || isGroupNotFull(student))
+                && areCoursesWithinLimits(student)) {
             studentDao.create(student);
             for (Course course : student.getCourses()) {
                 studentDao.addStudentCourses(student.getId(), course.getId());
@@ -43,7 +44,8 @@ public class StudentService {
     }
 
     public void update(Student student) {
-        if (isUnique(student) && (student.getGroup()==null || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
+        if (isUnique(student) && (student.getGroup() == null || isGroupNotFull(student))
+                && areCoursesWithinLimits(student)) {
             studentDao.update(student);
             List<Course> savedCourses = courseDao.getByStudentId(student.getId());
             student.getCourses().stream().filter(c -> !savedCourses.contains(c))
@@ -69,10 +71,11 @@ public class StudentService {
         Student studentFromDB = studentDao.getByName(student.getFirstName(), student.getLastName());
         if (studentFromDB.getId() != 0 && student.getId() == studentFromDB.getId()) {
             return true;
-        }else if(studentFromDB.getId() == 0) {
-                return true;
+        } else if (studentFromDB.getId() == 0) {
+            return true;
         } else {
-            throw new StudentAlreadyExistsException(String.format("Student with name %s %s already exists in database.", student.getFirstName(), student.getLastName()));
+            throw new StudentAlreadyExistsException(String.format("Student with name %s %s already exists in database.",
+                    student.getFirstName(), student.getLastName()));
         }
     }
 
@@ -92,7 +95,8 @@ public class StudentService {
         if (student.getCourses().size() <= maxCoursePerStudent) {
             return true;
         } else {
-            throw new TooMuchCoursesException(String.format("Student can't have more than %d courses", maxCoursePerStudent));
+            throw new TooMuchCoursesException(
+                    String.format("Student can't have more than %d courses", maxCoursePerStudent));
         }
     }
 }

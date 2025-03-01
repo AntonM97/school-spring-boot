@@ -22,8 +22,7 @@ public class ResourceFileReader {
 
     public List<String> readToList(String fileName) {
         InputStream inputStream = checkInput(fileName);
-        return new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)).lines()
-                .toList();
+        return new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)).lines().toList();
     }
 
     private InputStream checkInput(String fileName) {

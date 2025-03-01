@@ -52,9 +52,9 @@ class CourseServiceTest {
     void create_shouldNotAddCourse_whenAlreadyExists() {
         Course courseNew = new Course("CS");
         Course courseFromDB = new Course(1, "CS");
-        
+
         when(courseDao.getByName("CS")).thenReturn(courseFromDB);
-        
+
         assertThrows(CourseAlreadyExistsException.class, () -> courseService.create(courseNew));
 
     }

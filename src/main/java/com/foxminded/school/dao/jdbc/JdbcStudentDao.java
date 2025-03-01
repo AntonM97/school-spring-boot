@@ -59,7 +59,7 @@ public class JdbcStudentDao implements StudentDao {
         Student student;
         try {
             student = jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
-        }catch (EmptyResultDataAccessException e) {
+        } catch (EmptyResultDataAccessException e) {
             student = new Student();
         }
         return student;
@@ -129,7 +129,7 @@ public class JdbcStudentDao implements StudentDao {
         Student student;
         try {
             student = jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
-        }catch(EmptyResultDataAccessException e) {
+        } catch (EmptyResultDataAccessException e) {
             student = new Student();
         }
         return student;

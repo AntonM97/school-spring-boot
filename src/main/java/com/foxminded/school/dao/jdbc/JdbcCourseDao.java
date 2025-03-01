@@ -82,7 +82,7 @@ public class JdbcCourseDao implements CourseDao {
         Course course;
         try {
             course = jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
-        }catch (EmptyResultDataAccessException e) {
+        } catch (EmptyResultDataAccessException e) {
             course = new Course();
         }
         return course;

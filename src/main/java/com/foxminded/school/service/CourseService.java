@@ -45,10 +45,11 @@ public class CourseService {
         Course courseFromDB = courseDao.getByName(course.getName());
         if (courseFromDB.getId() != 0 && courseFromDB.getId() == course.getId()) {
             return true;
-        } else if (courseFromDB.getId() == 0){
+        } else if (courseFromDB.getId() == 0) {
             return true;
         } else {
-            throw new CourseAlreadyExistsException(String.format("Course with name %s already exists in database.", course.getName()));
+            throw new CourseAlreadyExistsException(
+                    String.format("Course with name %s already exists in database.", course.getName()));
         }
     }
 }

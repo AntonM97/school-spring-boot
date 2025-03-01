@@ -47,11 +47,11 @@ public class GroupService {
 
     private boolean isUnique(Group group) {
         Group groupFromDB = groupDao.getByName(group.getName());
-        if(groupFromDB.getId() != 0 && groupFromDB.getId() == group.getId()) {
+        if (groupFromDB.getId() != 0 && groupFromDB.getId() == group.getId()) {
             return true;
-        }else if(groupFromDB.getId() == 0) {
+        } else if (groupFromDB.getId() == 0) {
             return true;
-        }else {
+        } else {
             throw new GroupAlreadyExistsException();
         }
     }

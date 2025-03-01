@@ -1,6 +1,6 @@
 package com.foxminded.school.exceptions;
 
-public class GroupAlreadyExistsException extends ServiceException{
+public class GroupAlreadyExistsException extends ServiceException {
 
     private static final long serialVersionUID = 6353185416670521199L;
 
@@ -19,7 +19,5 @@ public class GroupAlreadyExistsException extends ServiceException{
     public GroupAlreadyExistsException(Throwable cause) {
         super(cause);
     }
-    
-    
 
 }

@@ -62,10 +62,10 @@ public class GeneratorService {
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.stream().forEach(c->{
+        courses.stream().forEach(c -> {
             try {
                 courseService.create(c);
-            }catch(CourseAlreadyExistsException e) {
+            } catch (CourseAlreadyExistsException e) {
             }
         });
 

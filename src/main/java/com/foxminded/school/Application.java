@@ -15,7 +15,6 @@ public class Application implements ApplicationRunner {
 
     @Value("${generate-dummy-data.enabled}")
     private boolean isDataGenerationEnabled;
-    
 
     public Application(Menu menu, GeneratorService generator) {
         this.menu = menu;
