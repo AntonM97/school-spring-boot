@@ -6,9 +6,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.ResourceFileReader;
-import com.foxminded.school.exceptions.CourseAlreadyExistsException;
-import com.foxminded.school.exceptions.GroupAlreadyExistsException;
-import com.foxminded.school.exceptions.StudentAlreadyExistsException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
@@ -45,29 +42,14 @@ public class GeneratorService {
     public void generate() {
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), studentsQuantity);
-        students.stream().forEach(s -> {
-            try {
-                studentService.create(s);
-            } catch (StudentAlreadyExistsException e) {
-            }
-        });
+        students.stream().forEach(studentService::create);
 
         List<Group> groups = randomGenerator.generateGroups(groupsQuantity);
-        groups.stream().forEach(g -> {
-            try {
-                groupService.create(g);
-            } catch (GroupAlreadyExistsException e) {
-            }
-        });
+        groups.stream().forEach(groupService::create);
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.stream().forEach(c -> {
-            try {
-                courseService.create(c);
-            } catch (CourseAlreadyExistsException e) {
-            }
-        });
+        courses.stream().forEach(courseService::create);
 
         randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent);
         students.forEach(s -> studentService.update(s));
