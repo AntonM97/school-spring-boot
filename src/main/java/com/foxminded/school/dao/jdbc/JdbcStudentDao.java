@@ -15,7 +15,10 @@ import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Student;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Repository
+@Slf4j
 public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
@@ -32,7 +35,7 @@ public class JdbcStudentDao implements StudentDao {
 
     private JdbcTemplate jdbcTemplate;
     private GroupDao groupDao;
-
+    
     public JdbcStudentDao(JdbcTemplate jdbcTemplate, GroupDao groupDao) {
         this.jdbcTemplate = jdbcTemplate;
         this.groupDao = groupDao;
@@ -62,7 +65,9 @@ public class JdbcStudentDao implements StudentDao {
         } catch (EmptyResultDataAccessException e) {
             student = new Student();
         }
+        log.info("student was requested by id "+student.toString());
         return student;
+        
     }
 
     @Override
