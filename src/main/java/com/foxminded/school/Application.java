@@ -7,7 +7,10 @@ import org.springframework.boot.ApplicationRunner;
 
 import com.foxminded.school.service.GeneratorService;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Component
+@Slf4j
 public class Application implements ApplicationRunner {
 
     private Menu menu;
@@ -23,9 +26,11 @@ public class Application implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        log.debug("Application started");
         if (isDataGenerationEnabled) {
             generator.generate();
         }
+        log.debug("Menu is starting.");
         menu.start();
     }
 }
