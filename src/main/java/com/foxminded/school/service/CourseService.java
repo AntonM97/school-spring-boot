@@ -8,7 +8,10 @@ import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.exceptions.CourseAlreadyExistsException;
 import com.foxminded.school.model.Course;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class CourseService {
 
     private CourseDao courseDao;
@@ -43,11 +46,12 @@ public class CourseService {
 
     private boolean isUnique(Course course) {
         Course courseFromDB = courseDao.getByName(course.getName());
-        if (courseFromDB.getId() != 0 && courseFromDB.getId() == course.getId()) {
+        if (courseFromDB != null && courseFromDB.getId() == course.getId()) {
             return true;
-        } else if (courseFromDB.getId() == 0) {
+        } else if (courseFromDB == null) {
             return true;
         } else {
+            log.trace("Tried to add course that already exists or modify the name to one already exists.");
             throw new CourseAlreadyExistsException(
                     String.format("Course with name %s already exists in database.", course.getName()));
         }

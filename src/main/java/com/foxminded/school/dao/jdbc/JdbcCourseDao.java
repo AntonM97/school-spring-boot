@@ -1,6 +1,7 @@
 package com.foxminded.school.dao.jdbc;
 
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -13,7 +14,10 @@ import org.springframework.jdbc.support.KeyHolder;
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.model.Course;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Repository
+@Slf4j
 public class JdbcCourseDao implements CourseDao {
 
     private static final String QUERY_BY_NAME = "SELECT * FROM courses WHERE course_name = ?";
@@ -59,32 +63,47 @@ public class JdbcCourseDao implements CourseDao {
 
     @Override
     public void update(Course course) {
+        log.trace("Tried to update course "+course.toString()+".");
         jdbcTemplate.update(COURSE_UPDATE, course.getName(), course.getDescription(), course.getId());
     }
 
     @Override
     public void delete(Course course) {
+        log.debug("Tried to delete course "+course.toString()+".");
         jdbcTemplate.update(COURSE_DELETE_BY_ID, course.getId());
     }
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
+        log.debug("Course requested by studentId="+studentId+".");
+        try {
+            return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
+        }catch(EmptyResultDataAccessException e) {
+            log.debug("Courses related to student with id="+studentId+" wasn't found.");
+            return new ArrayList<>();
+        }
+        
     }
 
     @Override
     public Course getById(int id) {
-        return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
+        log.debug("Course with id "+id+" was requested.");
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Course with id="+id+" wasn't found.");
+            return null;
+        }
+        
     }
 
     @Override
     public Course getByName(String name) {
-        Course course;
         try {
-            course = jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
+            return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
         } catch (EmptyResultDataAccessException e) {
-            course = new Course();
+            log.debug("Course with name \""+name+"\" wasn't found.");
+            return null;
         }
-        return course;
     }
 }
