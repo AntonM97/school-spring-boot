@@ -65,13 +65,13 @@ class StudentServiceTest {
     void create_shouldThrowGroupIsFullException_whenGroupHasMoreStudentsThanMaxAllowed() {
         int maxGroupSize = 3;
         Group group = new Group(1, "MO-25");
-        List<Student> mockStudentsFromDB = new ArrayList<>();
+        List<Student> mockExistingStudents = new ArrayList<>();
         for (int i = 1; i <= maxGroupSize; i++) {
-            mockStudentsFromDB.add(new Student(i, String.valueOf(i), String.valueOf(i)));
+            mockExistingStudents.add(new Student(i, String.valueOf(i), String.valueOf(i)));
         }
         when(studentDao.getByName("A", "B")).thenReturn(new Student());
-        group.setStudents(mockStudentsFromDB);
-        when(studentDao.getByGroupId(group.getId())).thenReturn(mockStudentsFromDB);
+        group.setStudents(mockExistingStudents);
+        when(studentDao.getByGroupId(group.getId())).thenReturn(mockExistingStudents);
         setField(studentService, "maxGroupSize", maxGroupSize);
 
         Student student = new Student("A", "B");

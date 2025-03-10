@@ -80,9 +80,9 @@ class GroupServiceTest {
     @Test
     void update_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists() {
         Group groupUpdate = new Group(1, "CS-23");
-        Group groupFromDB = new Group(2, "CS-23");
+        Group existingGroup = new Group(2, "CS-23");
 
-        when(groupDao.getByName("CS-23")).thenReturn(groupFromDB);
+        when(groupDao.getByName("CS-23")).thenReturn(existingGroup);
 
         assertThrows(NotUniqueEntityException.class, () -> groupService.update(groupUpdate));
     }

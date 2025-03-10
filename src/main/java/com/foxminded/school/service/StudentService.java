@@ -68,10 +68,10 @@ public class StudentService {
     }
 
     private boolean isUnique(Student student) {
-        Student studentFromDB = studentDao.getByName(student.getFirstName(), student.getLastName());
-        if (studentFromDB.getId() != 0 && student.getId() == studentFromDB.getId()) {
+        Student existentStudent = studentDao.getByName(student.getFirstName(), student.getLastName());
+        if (existentStudent.getId() != 0 && student.getId() == existentStudent.getId()) {
             return true;
-        } else if (studentFromDB.getId() == 0) {
+        } else if (existentStudent.getId() == 0) {
             return true;
         } else {
             throw new NotUniqueEntityException(String.format("Student with name %s %s already exists in database.",
@@ -80,14 +80,14 @@ public class StudentService {
     }
 
     private boolean isGroupNotFull(Student student) {
-        List<Student> studentsFromDB = studentDao.getByGroupId(student.getGroup().getId());
+        List<Student> existentStudents = studentDao.getByGroupId(student.getGroup().getId());
         if (student.getGroup().getStudents().size() <= maxGroupSize
-                && ((studentsFromDB.contains(student) && studentsFromDB.size() <= maxGroupSize)
-                        || (!studentsFromDB.contains(student) && studentsFromDB.size() < maxGroupSize))) {
+                && ((existentStudents.contains(student) && existentStudents.size() <= maxGroupSize)
+                        || (!existentStudents.contains(student) && existentStudents.size() < maxGroupSize))) {
             return true;
         } else {// TODO add log
             throw new GroupIsFullException(String.format("You can't add a student. This group already has %d students.",
-                    studentsFromDB.size()));
+                    existentStudents.size()));
         }
     }
 

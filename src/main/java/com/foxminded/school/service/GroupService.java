@@ -50,10 +50,10 @@ public class GroupService {
     }
 
     private boolean isUnique(Group group) {
-        Group groupFromDB = groupDao.getByName(group.getName());
-        if (groupFromDB.getId() != 0 && groupFromDB.getId() == group.getId()) {
+        Group existingGroup = groupDao.getByName(group.getName());
+        if (existingGroup.getId() != 0 && existingGroup.getId() == group.getId()) {
             return true;
-        } else if (groupFromDB.getId() == 0) {
+        } else if (existingGroup.getId() == 0) {
             return true;
         } else {// TODO add log and exception message
             throw new NotUniqueEntityException();

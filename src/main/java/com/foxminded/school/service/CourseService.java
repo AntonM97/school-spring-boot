@@ -45,10 +45,10 @@ public class CourseService {
     }
 
     private boolean isUnique(Course course) {
-        Course courseFromDB = courseDao.getByName(course.getName());
-        if (courseFromDB != null && courseFromDB.getId() == course.getId()) {
+        Course existingCourse = courseDao.getByName(course.getName());
+        if (existingCourse != null && existingCourse.getId() == course.getId()) {
             return true;
-        } else if (courseFromDB == null) {
+        } else if (existingCourse == null) {
             return true;
         } else {
             log.trace("Tried to add course that already exists or modify the name to one already exists.");
