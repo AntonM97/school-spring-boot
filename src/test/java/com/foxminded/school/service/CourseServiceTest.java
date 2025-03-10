@@ -14,7 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.CourseDao;
-import com.foxminded.school.exceptions.CourseAlreadyExistsException;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Course;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,24 +49,24 @@ class CourseServiceTest {
     }
 
     @Test
-    void create_shouldNotAddCourse_whenAlreadyExists() {
+    void create_shouldThrowNotUniqueEntityException_whenAlreadyExists() {
         Course courseNew = new Course("CS");
         Course courseFromDB = new Course(1, "CS");
 
         when(courseDao.getByName("CS")).thenReturn(courseFromDB);
 
-        assertThrows(CourseAlreadyExistsException.class, () -> courseService.create(courseNew));
+        assertThrows(NotUniqueEntityException.class, () -> courseService.create(courseNew));
 
     }
 
     @Test
-    void update_shouldThrowCourseAlreadyExistsException_whenCourseWithGivenNameAlreadyExists() {
+    void update_shouldThrowNotUniqueEntityException_whenCourseWithGivenNameAlreadyExists() {
         Course courseUpdate = new Course(1, "CS");
         Course courseFromDB = new Course(2, "CS");
 
         when(courseDao.getByName("CS")).thenReturn(courseFromDB);
 
-        assertThrows(CourseAlreadyExistsException.class, () -> courseService.update(courseUpdate));
+        assertThrows(NotUniqueEntityException.class, () -> courseService.update(courseUpdate));
     }
 
     @Test

@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.dao.CourseDao;
-import com.foxminded.school.exceptions.CourseAlreadyExistsException;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Course;
 
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +52,7 @@ public class CourseService {
             return true;
         } else {
             log.trace("Tried to add course that already exists or modify the name to one already exists.");
-            throw new CourseAlreadyExistsException(
+            throw new NotUniqueEntityException(
                     String.format("Course with name %s already exists in database.", course.getName()));
         }
     }

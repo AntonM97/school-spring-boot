@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.exceptions.GroupIsFullException;
-import com.foxminded.school.exceptions.StudentAlreadyExistsException;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.exceptions.TooMuchCoursesException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
@@ -74,7 +74,7 @@ public class StudentService {
         } else if (studentFromDB.getId() == 0) {
             return true;
         } else {
-            throw new StudentAlreadyExistsException(String.format("Student with name %s %s already exists in database.",
+            throw new NotUniqueEntityException(String.format("Student with name %s %s already exists in database.",
                     student.getFirstName(), student.getLastName()));
         }
     }
@@ -85,7 +85,7 @@ public class StudentService {
                 && ((studentsFromDB.contains(student) && studentsFromDB.size() <= maxGroupSize)
                         || (!studentsFromDB.contains(student) && studentsFromDB.size() < maxGroupSize))) {
             return true;
-        } else {
+        } else {// TODO add log
             throw new GroupIsFullException(String.format("You can't add a student. This group already has %d students.",
                     studentsFromDB.size()));
         }

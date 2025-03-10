@@ -17,7 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.exceptions.GroupIsFullException;
-import com.foxminded.school.exceptions.StudentAlreadyExistsException;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.exceptions.TooMuchCoursesException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
@@ -98,7 +98,7 @@ class StudentServiceTest {
         // given
         when(studentDao.getByName("testName", "testSurname")).thenReturn(new Student(2, "testName", "testSurname"));
         // then
-        Exception thrown = assertThrows(StudentAlreadyExistsException.class, () -> studentService.create(student));
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> studentService.create(student));
         assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists in database."));
     }
 
@@ -224,7 +224,7 @@ class StudentServiceTest {
         verify(studentDao).update(student);
 
         when(studentDao.getByName(student.getFirstName(), student.getLastName())).thenReturn(new Student(2, "A", "B"));
-        Exception thrown = assertThrows(StudentAlreadyExistsException.class, () -> studentService.update(student));
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> studentService.update(student));
         assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists in database."));
     }
 }

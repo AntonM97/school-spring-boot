@@ -5,10 +5,13 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.dao.GroupDao;
-import com.foxminded.school.exceptions.GroupAlreadyExistsException;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Group;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class GroupService {
 
     private GroupDao groupDao;
@@ -42,6 +45,7 @@ public class GroupService {
     }
 
     public List<Group> getGroupsSmallerThan(int groupSize) {
+        log.trace("GroupService.getGroupSmallerThan(" + groupSize + ")");
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
 
@@ -51,8 +55,8 @@ public class GroupService {
             return true;
         } else if (groupFromDB.getId() == 0) {
             return true;
-        } else {
-            throw new GroupAlreadyExistsException();
+        } else {// TODO add log and exception message
+            throw new NotUniqueEntityException();
         }
     }
 }

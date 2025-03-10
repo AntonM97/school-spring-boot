@@ -14,7 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.GroupDao;
-import com.foxminded.school.exceptions.GroupAlreadyExistsException;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Group;
 
 @ExtendWith(MockitoExtension.class)
@@ -56,6 +56,16 @@ class GroupServiceTest {
 
         verify(groupDao).create(group);
     }
+    
+    @Test
+    void create_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists(){
+        Group newGroup = new Group("CS-34");
+        Group existingGroup = new Group(2, "CS-34");
+        
+        when(groupDao.getByName("CS-34")).thenReturn(existingGroup);
+        
+        assertThrows(NotUniqueEntityException.class, ()-> groupService.create(newGroup));
+    }
 
     @Test
     void update_shouldUpdateGroup_whenGroupIdIsTheSame() {
@@ -68,13 +78,13 @@ class GroupServiceTest {
     }
 
     @Test
-    void update_shouldThrowGroupAlreadyExistsException_whenGroupWithGivenNameAlreadyExists() {
+    void update_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists() {
         Group groupUpdate = new Group(1, "CS-23");
         Group groupFromDB = new Group(2, "CS-23");
 
         when(groupDao.getByName("CS-23")).thenReturn(groupFromDB);
 
-        assertThrows(GroupAlreadyExistsException.class, () -> groupService.update(groupUpdate));
+        assertThrows(NotUniqueEntityException.class, () -> groupService.update(groupUpdate));
     }
 
     @Test
