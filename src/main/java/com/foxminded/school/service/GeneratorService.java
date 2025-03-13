@@ -10,7 +10,10 @@ import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class GeneratorService {
 
     @Value("${generate-dummy-data.groups-quantity}")
@@ -40,18 +43,23 @@ public class GeneratorService {
     }
 
     public void generate() {
+        log.debug("Started data generation in " + this.toString());
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), studentsQuantity);
         students.stream().forEach(studentService::create);
-
+        log.debug("Finished students generation.");
         List<Group> groups = randomGenerator.generateGroups(groupsQuantity);
         groups.stream().forEach(groupService::create);
+        log.debug("Finished generation of groups.");
+
         randomGenerator.addStudentsToGroups(groups, students, minGroupSize, maxGroupSize);
+        log.debug("Finished distribution of students into groups.");
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.stream().forEach(courseService::create);
-
+        log.debug("Finished course generation");
         randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent);
         students.forEach(s -> studentService.update(s));
+        log.debug("Finished distribution of courses to students.");
     }
 }
