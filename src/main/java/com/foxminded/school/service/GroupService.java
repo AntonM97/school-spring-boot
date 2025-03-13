@@ -29,15 +29,13 @@ public class GroupService {
     }
 
     public void create(Group group) {
-        if (isUnique(group)) {
-            groupDao.create(group);
-        }
+        checkUniqueness(group);
+        groupDao.create(group);
     }
 
     public void update(Group group) {
-        if (isUnique(group)) {
-            groupDao.update(group);
-        }
+        checkUniqueness(group);
+        groupDao.update(group);
     }
 
     public void delete(Group group) {
@@ -49,14 +47,11 @@ public class GroupService {
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
 
-    private boolean isUnique(Group group) {
+    private void checkUniqueness(Group group) {
         Group existingGroup = groupDao.getByName(group.getName());
-        if (existingGroup.getId() != 0 && existingGroup.getId() == group.getId()) {
-            return true;
-        } else if (existingGroup.getId() == 0) {
-            return true;
-        } else {// TODO add log and exception message
-            throw new NotUniqueEntityException();
+        if (existingGroup != null && existingGroup.getId() != group.getId()) {
+            log.debug(String.format("Groupwith name %s already exists.", group.getName()));
+            throw new NotUniqueEntityException(String.format("Group with name %s already exists.", group.getName()));
         }
     }
 }

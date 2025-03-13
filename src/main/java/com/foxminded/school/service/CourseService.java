@@ -25,15 +25,14 @@ public class CourseService {
     }
 
     public void create(Course course) {
-        if (isUnique(course)) {
-            courseDao.create(course);
-        }
+        checkUniqueness(course);
+        courseDao.create(course);
+
     }
 
     public void update(Course course) {
-        if (isUnique(course)) {
-            courseDao.update(course);
-        }
+        checkUniqueness(course);
+        courseDao.update(course);
     }
 
     public void delete(Course course) {
@@ -44,16 +43,11 @@ public class CourseService {
         return courseDao.getByStudentId(studentId);
     }
 
-    private boolean isUnique(Course course) {
+    private void checkUniqueness(Course course) {
         Course existingCourse = courseDao.getByName(course.getName());
-        if (existingCourse != null && existingCourse.getId() == course.getId()) {
-            return true;
-        } else if (existingCourse == null) {
-            return true;
-        } else {
-            log.trace("Tried to add course that already exists or modify the name to one already exists.");
-            throw new NotUniqueEntityException(
-                    String.format("Course with name %s already exists in database.", course.getName()));
+        if (existingCourse != null && existingCourse.getId() != course.getId()) {
+            log.trace("Tried to add course that already exists or modify the name to one that already exists.");
+            throw new NotUniqueEntityException(String.format("Course with name %s already exists.", course.getName()));
         }
     }
 }
