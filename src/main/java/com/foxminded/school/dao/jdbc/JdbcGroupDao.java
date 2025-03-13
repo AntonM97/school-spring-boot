@@ -13,7 +13,10 @@ import org.springframework.stereotype.Repository;
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Repository
+@Slf4j
 public class JdbcGroupDao implements GroupDao {
 
     private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
@@ -45,7 +48,13 @@ public class JdbcGroupDao implements GroupDao {
 
     @Override
     public Group getById(int id) {
-        return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Group with id=" + id + "wasn't found.");
+            return null;
+        }
+
     }
 
     @Override
@@ -72,17 +81,19 @@ public class JdbcGroupDao implements GroupDao {
 
     @Override
     public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity) {
-        return jdbcTemplate.query(GET_GROUP_SMALLER_THAN, groupRowMapper, studentsQuantity);
+        List<Group> groups = jdbcTemplate.query(GET_GROUP_SMALLER_THAN, groupRowMapper, studentsQuantity);
+        log.trace("GroupDao.getGroupsSmallerThanOrEqual(" + studentsQuantity + ") returns List<Group> of size "
+                + groups.size() + ".");
+        return groups;
     }
 
     @Override
     public Group getByName(String name) {
-        Group group;
         try {
-            group = jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
+            return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
         } catch (EmptyResultDataAccessException e) {
-            group = new Group();
+            log.debug("Group with name " + name + " wasn't found.");
+            return null;
         }
-        return group;
     }
 }

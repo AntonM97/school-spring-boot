@@ -35,7 +35,7 @@ public class JdbcStudentDao implements StudentDao {
 
     private JdbcTemplate jdbcTemplate;
     private GroupDao groupDao;
-    
+
     public JdbcStudentDao(JdbcTemplate jdbcTemplate, GroupDao groupDao) {
         this.jdbcTemplate = jdbcTemplate;
         this.groupDao = groupDao;
@@ -59,15 +59,12 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public Student getById(int id) {
-        Student student;
         try {
-            student = jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
+            return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
-            student = new Student();
+            log.debug("student with id=" + id + " wasn't found.");
+            return null;
         }
-        log.info("student was requested by id "+student.toString());
-        return student;
-        
     }
 
     @Override
@@ -131,13 +128,12 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public Student getByName(String name, String surname) {
-        Student student;
         try {
-            student = jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
+            return jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
         } catch (EmptyResultDataAccessException e) {
-            student = new Student();
+            log.debug(String.format("Student with name %s %s wasn't found.", name, surname));
+            return null;
         }
-        return student;
     }
 
     @Override

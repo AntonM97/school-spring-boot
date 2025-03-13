@@ -66,11 +66,12 @@ class StudentServiceTest {
         int maxGroupSize = 3;
         Group group = new Group(1, "MO-25");
         List<Student> mockExistingStudents = new ArrayList<>();
-        for (int i = 1; i <= maxGroupSize; i++) {
-            mockExistingStudents.add(new Student(i, String.valueOf(i), String.valueOf(i)));
+        
+        for (int i = 0; i < maxGroupSize; i++) {
+            mockExistingStudents.add(new Student(i+1, String.valueOf(i), String.valueOf(i)));
         }
-        when(studentDao.getByName("A", "B")).thenReturn(new Student());
-        group.setStudents(mockExistingStudents);
+        when(studentDao.getByName("A", "B")).thenReturn(null);
+        group.getStudents().addAll(mockExistingStudents);
         when(studentDao.getByGroupId(group.getId())).thenReturn(mockExistingStudents);
         setField(studentService, "maxGroupSize", maxGroupSize);
 
@@ -92,14 +93,14 @@ class StudentServiceTest {
     }
 
     @Test
-    void create_shouldThrowStudentAlreadyExistsException_whenStudentWithSuchNameAreadyExists() {
+    void create_shouldThrowNotUniqueEntityException_whenStudentWithSuchNameAreadyExists() {
         // given
         Student student = new Student(1, "testName", "testSurname");
         // given
         when(studentDao.getByName("testName", "testSurname")).thenReturn(new Student(2, "testName", "testSurname"));
         // then
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> studentService.create(student));
-        assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists in database."));
+        assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists."));
     }
 
     @Test
@@ -108,7 +109,7 @@ class StudentServiceTest {
         student.getCourses().addAll(Arrays.asList(new Course(1, "test course1"), new Course(2, "test course2"),
                 new Course(3, "test course3")));
         setField(studentService, "maxCoursePerStudent", 3);
-        when(studentDao.getByName("A", "B")).thenReturn(new Student());
+        when(studentDao.getByName("A", "B")).thenReturn(null);
 
         studentService.create(student);
 
@@ -154,7 +155,7 @@ class StudentServiceTest {
     void update() {
         // given
         Student student = new Student(1, "A", "B");
-        when(studentDao.getByName("A", "B")).thenReturn(new Student());
+        when(studentDao.getByName("A", "B")).thenReturn(null);
         // when
         studentService.update(student);
         // then
@@ -204,27 +205,28 @@ class StudentServiceTest {
         int maxGroupSize = 3;
         Student student = new Student(1, "A", "B");
         Group group = new Group(1, "testGroup");
+        List<Student> existingStudents = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
-            group.getStudents().add(new Student(i, String.valueOf(i), String.valueOf(i)));
+            existingStudents.add(new Student(i, String.valueOf(i), String.valueOf(i)));
         }
+        group.getStudents().addAll(existingStudents);
         group.getStudents().add(student);
         student.setGroup(group);
         when(studentDao.getByName("A", "B")).thenReturn(student);
+        when(studentDao.getByGroupId(group.getId())).thenReturn(existingStudents);
         setField(studentService, "maxGroupSize", maxGroupSize);
 
         assertThrows(GroupIsFullException.class, () -> studentService.update(student));
     }
 
     @Test
-    void update_shouldThrowStudentAlreadyExistsException_whenRenameToOneAlreadyExistingInDB() {
+    void update_shouldThrowNotUniqueEntityException_whenRenameToOneAlreadyExistingInDB() {
         Student student = new Student(1, "testName", "testSurname");
+        Student existentStudent = new Student(2, "testName", "testSurname");
 
-        when(studentDao.getByName("testName", "testSurname")).thenReturn(student);
-        studentService.update(student);
-        verify(studentDao).update(student);
+        when(studentDao.getByName("testName", "testSurname")).thenReturn(existentStudent);
 
-        when(studentDao.getByName(student.getFirstName(), student.getLastName())).thenReturn(new Student(2, "A", "B"));
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> studentService.update(student));
-        assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists in database."));
+        assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists."));
     }
 }
