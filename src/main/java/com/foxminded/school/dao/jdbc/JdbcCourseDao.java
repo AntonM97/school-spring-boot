@@ -1,7 +1,6 @@
 package com.foxminded.school.dao.jdbc;
 
 import java.sql.PreparedStatement;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -63,25 +62,21 @@ public class JdbcCourseDao implements CourseDao {
 
     @Override
     public void update(Course course) {
-        log.trace("Tried to update course " + course.toString());
         jdbcTemplate.update(COURSE_UPDATE, course.getName(), course.getDescription(), course.getId());
     }
 
     @Override
     public void delete(Course course) {
-        log.debug("Tried to delete course " + course.toString());
         jdbcTemplate.update(COURSE_DELETE_BY_ID, course.getId());
     }
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        log.debug("Course requested by studentId=" + studentId);
         return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
     }
 
     @Override
     public Course getById(int id) {
-        log.debug("Course with id " + id + " was requested.");
         try {
             return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
