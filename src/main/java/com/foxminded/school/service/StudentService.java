@@ -37,6 +37,7 @@ public class StudentService {
     }
 
     public void create(Student student) {
+        log.debug(String.format("Attempt to create student %s", student.toString()));
         checkUniqueness(student);
         checkCoursesWithinLimits(student);
         checkGroupNotFull(student);
@@ -47,10 +48,12 @@ public class StudentService {
     }
 
     public void update(Student student) {
+        log.debug(String.format("Attempt to update student %s", student.toString()));
         checkUniqueness(student);
         checkCoursesWithinLimits(student);
         checkGroupNotFull(student);
         studentDao.update(student);
+        log.debug(String.format("Attempt to update courses related to student %s", student.toString()));
         List<Course> savedCourses = courseDao.getByStudentId(student.getId());
         student.getCourses().stream().filter(c -> !savedCourses.contains(c))
                 .forEach(c -> studentDao.addStudentCourses(student.getId(), c.getId()));
@@ -59,14 +62,17 @@ public class StudentService {
     }
 
     public void deleteStudentById(int id) {
+        log.debug(String.format("Attempt to delete student by id=%d", id));
         studentDao.deleteById(id);
     }
 
     public List<Student> getStudentsByCourse(Course course) {
+        log.debug(String.format("Attempt to get students related to course %s", course.toString()));
         return studentDao.getByCourseId(course.getId());
     }
 
     public Student getById(int id) {
+        log.debug(String.format("Attempt to get student by id=%d", id));
         return studentDao.getById(id);
     }
 
@@ -81,7 +87,7 @@ public class StudentService {
 
     private void checkGroupNotFull(Student student) {
         if (student.getGroup() != null && studentDao.getByGroupId(student.getGroup().getId()).size() == maxGroupSize) {
-            log.debug(String.format("Can't add group %s because already has %d students.", student.getGroup().getName(),
+            log.debug(String.format("Can't add student to group %s because it already has %d students.", student.getGroup().getName(),
                     student.getGroup().getStudents().size()));
             throw new GroupIsFullException(String.format("You can't add a student. This group already has %d students.",
                     student.getGroup().getStudents().size()));
@@ -90,10 +96,10 @@ public class StudentService {
 
     private void checkCoursesWithinLimits(Student student) {
         if (student.getCourses().size() > maxCoursePerStudent) {
-            log.debug(String.format("Student had %d courses, but maximum is %d", student.getCourses().size(),
+            log.debug(String.format("Student has %d courses, but maximum is %d", student.getCourses().size(),
                     maxCoursePerStudent));
             throw new TooMuchCoursesException(
-                    String.format("Student can't have more than %d courses", maxCoursePerStudent));
+                    String.format("Student can't have more than %d courses but had %d", maxCoursePerStudent, student.getCourses().size()));
         }
     }
 }

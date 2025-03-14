@@ -21,29 +21,34 @@ public class GroupService {
     }
 
     public List<Group> getAll() {
+        log.debug("Attempt to get all groups.");
         return groupDao.getAll();
     }
 
     public Group getById(int id) {
+        log.debug(String.format("Attempt to get group by id=%d", id));
         return groupDao.getById(id);
     }
 
     public void create(Group group) {
+        log.debug(String.format("Attempt to create group %s", group.toString()));
         checkUniqueness(group);
         groupDao.create(group);
     }
 
     public void update(Group group) {
+        log.debug(String.format("Attempt to update group %s", group.toString()));
         checkUniqueness(group);
         groupDao.update(group);
     }
 
     public void delete(Group group) {
+        log.debug(String.format("Attempt to delete group %s", group.toString()));
         groupDao.delete(group);
     }
 
     public List<Group> getGroupsSmallerThan(int groupSize) {
-        log.trace("GroupService.getGroupSmallerThan(" + groupSize + ")");
+        log.debug("GroupService.getGroupSmallerThan(" + groupSize + ")");
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
 

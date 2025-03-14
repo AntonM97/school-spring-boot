@@ -25,21 +25,25 @@ public class CourseService {
     }
 
     public void create(Course course) {
+        log.debug(String.format("Attempt to create course %s", course.toString()));
         checkUniqueness(course);
         courseDao.create(course);
 
     }
 
     public void update(Course course) {
+        log.debug(String.format("Attempt to update course %s", course.toString()));
         checkUniqueness(course);
         courseDao.update(course);
     }
 
     public void delete(Course course) {
+        log.debug(String.format("Attempt to delete course %s", course.toString()));
         courseDao.delete(course);
     }
 
     public List<Course> getByStudentId(int studentId) {
+        log.debug(String.format("Attempt to get course by id=%d", studentId));
         return courseDao.getByStudentId(studentId);
     }
 
