@@ -63,19 +63,19 @@ public class JdbcCourseDao implements CourseDao {
 
     @Override
     public void update(Course course) {
-        log.trace("Tried to update course " + course.toString() + ".");
+        log.trace("Tried to update course " + course.toString());
         jdbcTemplate.update(COURSE_UPDATE, course.getName(), course.getDescription(), course.getId());
     }
 
     @Override
     public void delete(Course course) {
-        log.debug("Tried to delete course " + course.toString() + ".");
+        log.debug("Tried to delete course " + course.toString());
         jdbcTemplate.update(COURSE_DELETE_BY_ID, course.getId());
     }
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        log.debug("Course requested by studentId=" + studentId + ".");
+        log.debug("Course requested by studentId=" + studentId);
         try {
             return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
         } catch (EmptyResultDataAccessException e) {

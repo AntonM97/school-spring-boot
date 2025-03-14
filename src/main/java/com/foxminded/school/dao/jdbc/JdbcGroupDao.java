@@ -83,7 +83,7 @@ public class JdbcGroupDao implements GroupDao {
     public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity) {
         List<Group> groups = jdbcTemplate.query(GET_GROUP_SMALLER_THAN, groupRowMapper, studentsQuantity);
         log.trace("GroupDao.getGroupsSmallerThanOrEqual(" + studentsQuantity + ") returns List<Group> of size "
-                + groups.size() + ".");
+                + groups.size());
         return groups;
     }
 
