@@ -43,7 +43,7 @@ public class GeneratorService {
     }
 
     public void generate() {
-        log.debug("Started data generation in " + this.toString());
+        log.debug("Started data generation.");
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), studentsQuantity);
         students.stream().forEach(studentService::create);
