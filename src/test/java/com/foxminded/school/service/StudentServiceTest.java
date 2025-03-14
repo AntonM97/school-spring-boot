@@ -66,9 +66,9 @@ class StudentServiceTest {
         int maxGroupSize = 3;
         Group group = new Group(1, "MO-25");
         List<Student> mockExistingStudents = new ArrayList<>();
-        
+
         for (int i = 0; i < maxGroupSize; i++) {
-            mockExistingStudents.add(new Student(i+1, String.valueOf(i), String.valueOf(i)));
+            mockExistingStudents.add(new Student(i + 1, String.valueOf(i), String.valueOf(i)));
         }
         when(studentDao.getByName("A", "B")).thenReturn(null);
         group.getStudents().addAll(mockExistingStudents);

@@ -56,15 +56,15 @@ class GroupServiceTest {
 
         verify(groupDao).create(group);
     }
-    
+
     @Test
-    void create_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists(){
+    void create_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists() {
         Group newGroup = new Group("CS-34");
         Group existingGroup = new Group(2, "CS-34");
-        
+
         when(groupDao.getByName("CS-34")).thenReturn(existingGroup);
-        
-        assertThrows(NotUniqueEntityException.class, ()-> groupService.create(newGroup));
+
+        assertThrows(NotUniqueEntityException.class, () -> groupService.create(newGroup));
     }
 
     @Test

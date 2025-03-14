@@ -185,7 +185,8 @@ public class Menu {
                 try {
                     student.getCourses().add(course);
                     studentService.update(student);
-                    log.info(String.format("User added course %s to student %s", course.toString(), student.toString()));
+                    log.info(
+                            String.format("User added course %s to student %s", course.toString(), student.toString()));
                     System.out.println("student was added to course with success.");
                 } catch (TooMuchCoursesException e) {
                     System.out.printf(TOO_MANY_COURSES, maxCoursePerStudent);
@@ -204,7 +205,7 @@ public class Menu {
         int studentId = scanner.nextInt();
         log.info(String.format("User tries to remove course from student with id %d", studentId));
         Student student = studentService.getById(studentId);
-        
+
         if (student != null) {
             List<Course> coursesOfStudent = courseService.getByStudentId(studentId);
             student.setCourses(coursesOfStudent);

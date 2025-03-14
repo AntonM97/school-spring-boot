@@ -40,7 +40,7 @@ class JdbcCourseDaoTest extends TestcontainerTest {
         // then
         assertEquals(expected, actual);
     }
-    
+
     @Test
     void getById_shouldReturnNull_whenCourseWasNotFound() {
         assertNull(courseDao.getById(500));
@@ -112,29 +112,29 @@ class JdbcCourseDaoTest extends TestcontainerTest {
         // then
         assertEquals(expected, actual);
     }
-    
+
     @Test
     void getByStudentId_shouldReturnEmptyList_whenThereAreNoSuchStudentOrCourses() {
-        //given
+        // given
         List<Course> expected = new ArrayList<>();
-        //when
+        // when
         List<Course> actual = courseDao.getByStudentId(5678);
-        //then
+        // then
         assertEquals(expected, actual);
     }
-    
+
     @Test
     void getByName_shouldReturnNull_whenCourseWithGivenNameDoesNotExist() {
         assertNull(courseDao.getByName("Non Existent Course Name"));
     }
-    
+
     @Test
     void getByName_shouldReturnCourseWithGivenName_whenExists() {
-        //given
+        // given
         Course expected = new Course(1, "C");
-        //when
+        // when
         Course actual = courseDao.getByName("C");
-        //then
+        // then
         assertEquals(expected, actual);
     }
 }

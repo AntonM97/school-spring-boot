@@ -63,38 +63,38 @@ public class JdbcCourseDao implements CourseDao {
 
     @Override
     public void update(Course course) {
-        log.trace("Tried to update course "+course.toString()+".");
+        log.trace("Tried to update course " + course.toString() + ".");
         jdbcTemplate.update(COURSE_UPDATE, course.getName(), course.getDescription(), course.getId());
     }
 
     @Override
     public void delete(Course course) {
-        log.debug("Tried to delete course "+course.toString()+".");
+        log.debug("Tried to delete course " + course.toString() + ".");
         jdbcTemplate.update(COURSE_DELETE_BY_ID, course.getId());
     }
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        log.debug("Course requested by studentId="+studentId+".");
+        log.debug("Course requested by studentId=" + studentId + ".");
         try {
             return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
-        }catch(EmptyResultDataAccessException e) {
-            log.debug("Courses related to student with id="+studentId+" wasn't found.");
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Courses related to student with id=" + studentId + " wasn't found.");
             return new ArrayList<>();
         }
-        
+
     }
 
     @Override
     public Course getById(int id) {
-        log.debug("Course with id "+id+" was requested.");
+        log.debug("Course with id " + id + " was requested.");
         try {
             return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
-            log.debug("Course with id="+id+" wasn't found.");
+            log.debug("Course with id=" + id + " wasn't found.");
             return null;
         }
-        
+
     }
 
     @Override
@@ -102,7 +102,7 @@ public class JdbcCourseDao implements CourseDao {
         try {
             return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
         } catch (EmptyResultDataAccessException e) {
-            log.debug("Course with name \""+name+"\" wasn't found.");
+            log.debug("Course with name \"" + name + "\" wasn't found.");
             return null;
         }
     }
