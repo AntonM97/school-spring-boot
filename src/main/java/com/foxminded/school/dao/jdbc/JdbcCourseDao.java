@@ -76,13 +76,7 @@ public class JdbcCourseDao implements CourseDao {
     @Override
     public List<Course> getByStudentId(int studentId) {
         log.debug("Course requested by studentId=" + studentId);
-        try {
-            return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
-        } catch (EmptyResultDataAccessException e) {
-            log.debug("Courses related to student with id=" + studentId + " wasn't found.");
-            return new ArrayList<>();
-        }
-
+        return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
     }
 
     @Override
