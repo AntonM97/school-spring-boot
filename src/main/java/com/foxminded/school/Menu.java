@@ -104,8 +104,7 @@ public class Menu {
             log.info("Added student " + student.toString());
         } catch (TooMuchCoursesException e) {
             System.out.printf("You can't add more than %d courses to student.", maxCoursePerStudent);
-            log.info(
-                    "Attempt to add student with " + student.getCourses().size() + "courses: " + student.toString());
+            log.info("Attempt to add student with " + student.getCourses().size() + "courses: " + student.toString());
         } catch (GroupIsFullException e) {
             System.out.println("Group is already full and you can't add other students.");
             log.info("Attempt to add student to the group " + student.getGroup() + " but it already has "
@@ -185,8 +184,7 @@ public class Menu {
                 try {
                     student.getCourses().add(course);
                     studentService.update(student);
-                    log.info(
-                            String.format("Added course %s to student %s", course.toString(), student.toString()));
+                    log.info(String.format("Added course %s to student %s", course.toString(), student.toString()));
                     System.out.println("student was added to course with success.");
                 } catch (TooMuchCoursesException e) {
                     System.out.printf(TOO_MANY_COURSES, maxCoursePerStudent);
