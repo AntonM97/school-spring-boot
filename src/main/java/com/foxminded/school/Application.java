@@ -26,11 +26,12 @@ public class Application implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        log.debug("Application started");
+        log.info("Application started.");
         if (isDataGenerationEnabled) {
+            log.info("Data generation is enabled.");
             generator.generate();
         }
-        log.debug("Menu is starting.");
+        log.info("Menu is starting.");
         menu.start();
     }
 }
