@@ -70,7 +70,6 @@ class StudentServiceTest {
         for (int i = 0; i < maxGroupSize; i++) {
             mockExistingStudents.add(new Student(i + 1, String.valueOf(i), String.valueOf(i)));
         }
-        when(studentDao.getByName("A", "B")).thenReturn(null);
         group.getStudents().addAll(mockExistingStudents);
         when(studentDao.getByGroupId(group.getId())).thenReturn(mockExistingStudents);
         setField(studentService, "maxGroupSize", maxGroupSize);
@@ -109,7 +108,6 @@ class StudentServiceTest {
         student.getCourses().addAll(Arrays.asList(new Course(1, "test course1"), new Course(2, "test course2"),
                 new Course(3, "test course3")));
         setField(studentService, "maxCoursePerStudent", 3);
-        when(studentDao.getByName("A", "B")).thenReturn(null);
 
         studentService.create(student);
 
@@ -155,7 +153,6 @@ class StudentServiceTest {
     void update() {
         // given
         Student student = new Student(1, "A", "B");
-        when(studentDao.getByName("A", "B")).thenReturn(null);
         // when
         studentService.update(student);
         // then
