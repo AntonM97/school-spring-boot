@@ -54,11 +54,11 @@ public class Menu {
     }
 
     public void start() {
-        log.info("User entered the menu.");
+        log.info("Entered the menu.");
         System.out.println(getHelp());
 
         String input = scanner.nextLine();
-        log.info("User input \"" + input + "\"");
+        log.info("Input \"" + input + "\"");
         while (!input.equals("exit")) {
             if (input.contains("a")) {
                 findGroupSmallerThan();
@@ -84,7 +84,7 @@ public class Menu {
         System.out.println("Groups smaller than (or equal):");
         int groupSize = scanner.nextInt();
         scanner.nextLine();
-        log.info("User tries to find groups smaller than " + groupSize);
+        log.info("Attempt to find groups smaller than " + groupSize);
 
         List<Group> groups = groupService.getGroupsSmallerThan(groupSize);
 
@@ -101,18 +101,18 @@ public class Menu {
         try {
             studentService.create(student);
             System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
-            log.info("User added student " + student.toString());
+            log.info("Added student " + student.toString());
         } catch (TooMuchCoursesException e) {
             System.out.printf("You can't add more than %d courses to student.", maxCoursePerStudent);
             log.info(
-                    "User tried to add student with " + student.getCourses().size() + "courses: " + student.toString());
+                    "Attempt to add student with " + student.getCourses().size() + "courses: " + student.toString());
         } catch (GroupIsFullException e) {
             System.out.println("Group is already full and you can't add other students.");
-            log.info("User tried to add student to the group " + student.getGroup() + " but it was already has "
-                    + student.getGroup().getStudents().size() + "students.");
+            log.info("Attempt to add student to the group " + student.getGroup() + " but it already has "
+                    + student.getGroup().getStudents().size() + " students.");
         } catch (NotUniqueEntityException e) {
             System.out.println("You are trying to add a student that already exists.");
-            log.info("User tried to add a student " + student.toString() + " but it already exists.");
+            log.info("Attempt to add a student " + student.toString() + " but it already exists.");
         }
     }
 
@@ -121,7 +121,7 @@ public class Menu {
         int studentId = scanner.nextInt();
 
         Student studentToDelete = studentService.getById(studentId);
-        log.info("User tries to delete student with id" + studentId);
+        log.info("Attempt to delete student with id" + studentId);
         if (studentToDelete != null) {
             String question = String.format("Are you sure that you want remove %d %s %s?  (y/n)%s",
                     studentToDelete.getId(), studentToDelete.getFirstName(), studentToDelete.getLastName(), NEW_LINE);
@@ -129,11 +129,11 @@ public class Menu {
             String answer = scanner.next();
             if (answer.equals("y") || answer.equals("Y")) {
                 studentService.deleteStudentById(studentId);
-                log.info("User successfully deleted the student " + studentToDelete.toString());
+                log.info("successfully deleted the student " + studentToDelete.toString());
                 System.out.println("Student was successfully deleted.");
             }
         } else {
-            log.info(String.format("Student %d searched by user wasn't found.", studentId));
+            log.info(String.format("Student %d was searched, but wasn't found.", studentId));
             System.out.printf(NO_STUDENT_PATTERN, studentId);
         }
     }
@@ -148,7 +148,7 @@ public class Menu {
 
         int courseId = scanner.nextInt();
         scanner.nextLine();
-        log.info("User tries to get students with course having id=" + courseId);
+        log.info("Attempt to get students with course having id=" + courseId);
         Optional<Course> checkedCourse = allCourses.stream().filter(c -> c.getId() == courseId).findAny();
         if (!checkedCourse.isEmpty()) {
             List<Student> students = studentService.getStudentsByCourse(checkedCourse.get());
@@ -163,7 +163,7 @@ public class Menu {
         System.out.print(WRITE_STUDENT_ID);
         int studentId = scanner.nextInt();
         scanner.nextLine();
-        log.info(String.format("User tries to add course to student with id=%d.", studentId));
+        log.info(String.format("Attempt to add course to student with id=%d.", studentId));
         Student student = studentService.getById(studentId);
         if (student != null) {
             List<Course> frequentedAlready = courseService.getByStudentId(studentId);
@@ -186,11 +186,11 @@ public class Menu {
                     student.getCourses().add(course);
                     studentService.update(student);
                     log.info(
-                            String.format("User added course %s to student %s", course.toString(), student.toString()));
+                            String.format("Added course %s to student %s", course.toString(), student.toString()));
                     System.out.println("student was added to course with success.");
                 } catch (TooMuchCoursesException e) {
                     System.out.printf(TOO_MANY_COURSES, maxCoursePerStudent);
-                    log.info(String.format("User tried to add more than %d courses.", maxCoursePerStudent));
+                    log.info(String.format("Attempt to add more than %d courses.", maxCoursePerStudent));
                 }
             } else {
                 System.out.printf(NO_SUCH_COURSE_PATTERN, courseId);
@@ -203,7 +203,7 @@ public class Menu {
     public void deleteStudentCourse() {
         System.out.print(WRITE_STUDENT_ID);
         int studentId = scanner.nextInt();
-        log.info(String.format("User tries to remove course from student with id %d", studentId));
+        log.info(String.format("Attempt to remove course from student with id %d", studentId));
         Student student = studentService.getById(studentId);
 
         if (student != null) {
@@ -218,7 +218,7 @@ public class Menu {
             scanner.nextLine();
             student.getCourses().removeIf(c -> c.getId() == courseId);
             studentService.update(student);
-            log.info(String.format("User removed course with id=%d from student %s.", courseId, student.toString()));
+            log.info(String.format("Removed course with id=%d from student %s.", courseId, student.toString()));
         } else {
             System.out.printf(NO_STUDENT_PATTERN, studentId);
             log.info(String.format("Student with id=%d wasn't found.", studentId));
