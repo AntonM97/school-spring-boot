@@ -62,7 +62,7 @@ public class JdbcStudentDao implements StudentDao {
         try {
             return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
-            log.debug("student with id=" + id + " wasn't found.");
+            log.debug("Student with id=" + id + " wasn't found.");
             return null;
         }
     }

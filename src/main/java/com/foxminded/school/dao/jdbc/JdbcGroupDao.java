@@ -51,10 +51,9 @@ public class JdbcGroupDao implements GroupDao {
         try {
             return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
-            log.debug("Group with id=" + id + "wasn't found.");
+            log.debug("Group with id=" + id + " wasn't found.");
             return null;
         }
-
     }
 
     @Override

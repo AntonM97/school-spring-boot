@@ -83,7 +83,6 @@ public class JdbcCourseDao implements CourseDao {
             log.debug("Course with id=" + id + " wasn't found.");
             return null;
         }
-
     }
 
     @Override
