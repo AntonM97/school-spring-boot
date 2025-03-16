@@ -189,12 +189,15 @@ class StudentServiceTest {
 
     @Test
     void update_shouldThrowTooMuchCoursesException_whenCoursesAreMoreThanMaxAllowed() {
+        int maxCoursePerStudent = 3;
         Student student = new Student(1, "A", "B");
         when(studentDao.getByName("A", "B")).thenReturn(student);
         student.getCourses().addAll(Arrays.asList(new Course(1, "test course1"), new Course(2, "test course2"),
                 new Course(3, "test course3"), new Course(4, "test course4")));
-
-        assertThrows(TooMuchCoursesException.class, () -> studentService.update(student));
+        setField(studentService, "maxCoursePerStudent", maxCoursePerStudent);
+        
+        Exception thrown = assertThrows(TooMuchCoursesException.class, () -> studentService.update(student));
+        assertTrue(thrown.getMessage().contains(String.format("Student can't have more than %d courses but had %d", 3, student.getCourses().size())));
     }
 
     @Test
@@ -213,7 +216,8 @@ class StudentServiceTest {
         when(studentDao.getByGroupId(group.getId())).thenReturn(existingStudents);
         setField(studentService, "maxGroupSize", maxGroupSize);
 
-        assertThrows(GroupIsFullException.class, () -> studentService.update(student));
+        Exception thrown = assertThrows(GroupIsFullException.class, () -> studentService.update(student));
+        assertTrue(thrown.getMessage().contains(String.format("You can't add a student. This group already has %d students.", maxGroupSize)));
     }
 
     @Test

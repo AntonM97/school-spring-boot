@@ -2,6 +2,7 @@ package com.foxminded.school.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -59,12 +60,13 @@ class GroupServiceTest {
 
     @Test
     void create_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists() {
-        Group newGroup = new Group("CS-34");
-        Group existingGroup = new Group(2, "CS-34");
+        Group newGroup = new Group("testGroup");
+        Group existingGroup = new Group(2, "testGroup");
 
-        when(groupDao.getByName("CS-34")).thenReturn(existingGroup);
+        when(groupDao.getByName("testGroup")).thenReturn(existingGroup);
 
-        assertThrows(NotUniqueEntityException.class, () -> groupService.create(newGroup));
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> groupService.create(newGroup));
+        assertTrue(thrown.getMessage().contains("Group with name testGroup already exists."));
     }
 
     @Test
@@ -79,12 +81,13 @@ class GroupServiceTest {
 
     @Test
     void update_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists() {
-        Group groupUpdate = new Group(1, "CS-23");
-        Group existingGroup = new Group(2, "CS-23");
+        Group groupUpdate = new Group(1, "testGroup");
+        Group existingGroup = new Group(2, "testGroup");
 
-        when(groupDao.getByName("CS-23")).thenReturn(existingGroup);
+        when(groupDao.getByName("testGroup")).thenReturn(existingGroup);
 
-        assertThrows(NotUniqueEntityException.class, () -> groupService.update(groupUpdate));
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> groupService.update(groupUpdate));
+        assertTrue(thrown.getMessage().contains("Group with name testGroup already exists."));
     }
 
     @Test

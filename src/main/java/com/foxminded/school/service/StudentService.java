@@ -88,9 +88,9 @@ public class StudentService {
     private void checkGroupNotFull(Student student) {
         if (student.getGroup() != null && studentDao.getByGroupId(student.getGroup().getId()).size() == maxGroupSize) {
             log.debug(String.format("Can't add student to group %s because it already has %d students.",
-                    student.getGroup().getName(), student.getGroup().getStudents().size()));
+                    student.getGroup().getName(), maxGroupSize)); 
             throw new GroupIsFullException(String.format("You can't add a student. This group already has %d students.",
-                    student.getGroup().getStudents().size()));
+                    maxGroupSize));
         }
     }
 

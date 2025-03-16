@@ -2,6 +2,7 @@ package com.foxminded.school.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -55,8 +56,8 @@ class CourseServiceTest {
 
         when(courseDao.getByName("CS")).thenReturn(existingCourse);
 
-        assertThrows(NotUniqueEntityException.class, () -> courseService.create(courseNew));
-
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.create(courseNew));
+        assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
     }
 
     @Test
@@ -66,7 +67,8 @@ class CourseServiceTest {
 
         when(courseDao.getByName("CS")).thenReturn(existingCourse);
 
-        assertThrows(NotUniqueEntityException.class, () -> courseService.update(courseUpdate));
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.update(courseUpdate));
+        assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
     }
 
     @Test
