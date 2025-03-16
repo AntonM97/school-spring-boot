@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.foxminded.school.exceptions.GroupIsFullException;
 import com.foxminded.school.exceptions.NotUniqueEntityException;
+import com.foxminded.school.exceptions.ServiceException;
 import com.foxminded.school.exceptions.TooMuchCoursesException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
@@ -102,16 +103,9 @@ public class Menu {
             studentService.create(student);
             System.out.println("Student " + firstName + " " + lastName + " was successfully added.");
             log.info("Added student " + student.toString());
-        } catch (TooMuchCoursesException e) {
-            System.out.printf("You can't add more than %d courses to student.", maxCoursePerStudent);
-            log.info("Attempt to add student with " + student.getCourses().size() + "courses: " + student.toString());
-        } catch (GroupIsFullException e) {
-            System.out.println("Group is already full and you can't add other students.");
-            log.info("Attempt to add student to the group " + student.getGroup() + " but it already has "
-                    + student.getGroup().getStudents().size() + " students.");
-        } catch (NotUniqueEntityException e) {
-            System.out.println("You are trying to add a student that already exists.");
-            log.info("Attempt to add a student " + student.toString() + " but it already exists.");
+        } catch (ServiceException e) {
+            System.out.println(String.format("Student creation error: %s", e.getMessage()));
+            log.error(String.format("Student creation error: %s", e.getStackTrace()));
         }
     }
 
