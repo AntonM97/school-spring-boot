@@ -51,12 +51,12 @@ class CourseServiceTest {
 
     @Test
     void create_shouldThrowNotUniqueEntityException_whenAlreadyExists() {
-        Course courseNew = new Course("CS");
+        Course newCourse = new Course("CS");
         Course existingCourse = new Course(1, "CS");
 
         when(courseDao.getByName("CS")).thenReturn(existingCourse);
 
-        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.create(courseNew));
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.create(newCourse));
         assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
     }
 

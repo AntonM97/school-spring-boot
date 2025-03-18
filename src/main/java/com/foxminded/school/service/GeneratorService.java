@@ -57,7 +57,7 @@ public class GeneratorService {
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
         courses.stream().forEach(courseService::create);
-        log.debug("Finished course generation");
+        log.debug("Finished courses generation");
         randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent);
         students.forEach(s -> studentService.update(s));
         log.debug("Finished distribution of courses to students.");
