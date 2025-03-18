@@ -3,6 +3,7 @@ package com.foxminded.school.service;
 import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -64,9 +65,10 @@ class GroupServiceTest {
         Group existingGroup = new Group(2, "testGroup");
 
         when(groupDao.getByName("testGroup")).thenReturn(existingGroup);
-
+        
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> groupService.create(newGroup));
         assertTrue(thrown.getMessage().contains("Group with name testGroup already exists."));
+        verify(groupDao, never()).create(any(Group.class));
     }
 
     @Test
@@ -88,6 +90,7 @@ class GroupServiceTest {
 
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> groupService.update(groupUpdate));
         assertTrue(thrown.getMessage().contains("Group with name testGroup already exists."));
+        verify(groupDao, never()).update(any(Group.class));
     }
 
     @Test

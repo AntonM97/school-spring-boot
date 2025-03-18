@@ -1,6 +1,7 @@
 package com.foxminded.school.service;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
 
@@ -79,6 +80,7 @@ class StudentServiceTest {
         student.setGroup(group);
 
         assertThrows(GroupIsFullException.class, () -> studentService.create(student));
+        verify(studentDao, never()).create(any(Student.class));
     }
 
     @Test
@@ -89,6 +91,7 @@ class StudentServiceTest {
                 new Course("test course3"), new Course("test course4")));
 
         assertThrows(TooMuchCoursesException.class, () -> studentService.create(student));
+        verify(studentDao, never()).create(any(Student.class));
     }
 
     @Test
@@ -100,6 +103,7 @@ class StudentServiceTest {
         // then
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> studentService.create(student));
         assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists."));
+        verify(studentDao, never()).create(any(Student.class));
     }
 
     @Test
@@ -198,6 +202,7 @@ class StudentServiceTest {
         
         Exception thrown = assertThrows(TooMuchCoursesException.class, () -> studentService.update(student));
         assertTrue(thrown.getMessage().contains(String.format("Student can't have more than %d courses but had %d", 3, student.getCourses().size())));
+        verify(studentDao, never()).update(any(Student.class));
     }
 
     @Test
@@ -218,6 +223,7 @@ class StudentServiceTest {
 
         Exception thrown = assertThrows(GroupIsFullException.class, () -> studentService.update(student));
         assertTrue(thrown.getMessage().contains(String.format("You can't add a student. This group already has %d students.", maxGroupSize)));
+        verify(studentDao, never()).update(any(Student.class));
     }
 
     @Test
@@ -229,5 +235,6 @@ class StudentServiceTest {
 
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> studentService.update(student));
         assertTrue(thrown.getMessage().contains("Student with name testName testSurname already exists."));
+        verify(studentDao, never()).update(any(Student.class));
     }
 }

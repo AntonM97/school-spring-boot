@@ -58,6 +58,7 @@ class CourseServiceTest {
 
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.create(newCourse));
         assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
+        verify(courseDao, never()).create(any(Course.class));
     }
 
     @Test
@@ -69,6 +70,7 @@ class CourseServiceTest {
 
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.update(courseUpdate));
         assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
+        verify(courseDao, never()).update(any(Course.class));
     }
 
     @Test
