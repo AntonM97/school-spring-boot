@@ -9,8 +9,6 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.foxminded.school.exceptions.GroupIsFullException;
-import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.exceptions.ServiceException;
 import com.foxminded.school.exceptions.TooMuchCoursesException;
 import com.foxminded.school.model.Course;
