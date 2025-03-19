@@ -42,7 +42,7 @@ class CourseServiceTest {
     @Test
     void create_shouldCheckIfNotExistAlready_whenAddsNewCourse() {
         Course course = new Course("CS");
-        when(courseDao.getByName("CS")).thenReturn(new Course());
+        when(courseDao.getByName("CS")).thenReturn(null);
 
         courseService.create(course);
 
@@ -59,6 +59,16 @@ class CourseServiceTest {
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.create(newCourse));
         assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
         verify(courseDao, never()).create(any(Course.class));
+    }
+    
+    @Test
+    void update() {
+        Course newCourse = new Course(1, "testCourse", "newTestDescription");
+        
+        when(courseDao.getByName("testCourse")).thenReturn(new Course(1, "testCourse", "oldTestDescription"));
+        courseService.update(newCourse);
+        
+        verify(courseDao).update(newCourse);
     }
 
     @Test

@@ -53,7 +53,7 @@ class GroupServiceTest {
     void create() {
         Group group = new Group("CS-34");
 
-        when(groupDao.getByName("CS-34")).thenReturn(new Group());
+        when(groupDao.getByName("CS-34")).thenReturn(null);
         groupService.create(group);
 
         verify(groupDao).create(group);

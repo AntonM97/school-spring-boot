@@ -53,7 +53,7 @@ class StudentServiceTest {
         Group group = new Group(1, "MO-25");
         student.setGroup(group);
         group.getStudents().add(student);
-        when(studentDao.getByName("A", "D")).thenReturn(new Student());
+        when(studentDao.getByName("A", "D")).thenReturn(null);
         when(studentDao.getByGroupId(1)).thenReturn(Arrays.asList(new Student(1, "B", "C")));
         setField(studentService, "maxGroupSize", 3);
         // when
@@ -149,7 +149,6 @@ class StudentServiceTest {
         // when
         Student actual = studentService.getById(1);
         // then
-        verify(studentDao).getById(1);
         assertEquals(expected, actual);
     }
 
@@ -158,6 +157,7 @@ class StudentServiceTest {
         // given
         Student student = new Student(1, "A", "B");
         // when
+        when(studentDao.getByName("A", "B")).thenReturn(new Student(1, "A", "B"));
         studentService.update(student);
         // then
         verify(studentDao).update(student);
@@ -222,7 +222,7 @@ class StudentServiceTest {
         setField(studentService, "maxGroupSize", maxGroupSize);
 
         Exception thrown = assertThrows(GroupIsFullException.class, () -> studentService.update(student));
-        assertTrue(thrown.getMessage().contains(String.format("You can't add a student. This group already has %d students.", maxGroupSize)));
+        assertTrue(thrown.getMessage().contains(String.format("Can't add a student. This group already has %d students.", maxGroupSize)));
         verify(studentDao, never()).update(any(Student.class));
     }
 
