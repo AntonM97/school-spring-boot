@@ -65,7 +65,7 @@ class GroupServiceTest {
         Group existingGroup = new Group(2, "testGroup");
 
         when(groupDao.getByName("testGroup")).thenReturn(existingGroup);
-        
+
         Exception thrown = assertThrows(NotUniqueEntityException.class, () -> groupService.create(newGroup));
         assertTrue(thrown.getMessage().contains("Group with name testGroup already exists."));
         verify(groupDao, never()).create(any(Group.class));

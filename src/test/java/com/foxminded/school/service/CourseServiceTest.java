@@ -60,14 +60,14 @@ class CourseServiceTest {
         assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
         verify(courseDao, never()).create(any(Course.class));
     }
-    
+
     @Test
     void update() {
         Course newCourse = new Course(1, "testCourse", "newTestDescription");
-        
+
         when(courseDao.getByName("testCourse")).thenReturn(new Course(1, "testCourse", "oldTestDescription"));
         courseService.update(newCourse);
-        
+
         verify(courseDao).update(newCourse);
     }
 
