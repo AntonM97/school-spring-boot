@@ -150,4 +150,14 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // then
         assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
     }
+    
+    @Test
+    void getByGroupId() {
+        //given
+        List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
+        //when
+        List<Student> actual = studentDao.getByGroupId(1);
+        //then
+        assertEquals(expected, actual);
+    }    
 }
