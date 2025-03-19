@@ -1,6 +1,8 @@
 package com.foxminded.school.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -13,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.CourseDao;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Course;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,7 +34,7 @@ class CourseServiceTest {
         expected.add(new Course(1, "test course"));
         when(courseDao.getAll()).thenReturn(expected);
 
-        List<Course> actual = courseService.getAllCourses();
+        List<Course> actual = courseService.getAll();
 
         assertEquals(expected, actual);
     }
@@ -39,44 +42,45 @@ class CourseServiceTest {
     @Test
     void create_shouldCheckIfNotExistAlready_whenAddsNewCourse() {
         Course course = new Course("CS");
+        when(courseDao.getByName("CS")).thenReturn(null);
 
         courseService.create(course);
 
-        verify(courseDao).getByName("CS");
         verify(courseDao).create(course);
     }
 
     @Test
-    void create_shouldNotAddCourse_whenAlreadyExists() {
-        // given
-        Course course = new Course("CS");
-        when(courseDao.getByName("CS")).thenReturn(course);
-        // when
-        courseService.create(course);
-        // then
+    void create_shouldThrowNotUniqueEntityException_whenAlreadyExists() {
+        Course newCourse = new Course("CS");
+        Course existingCourse = new Course(1, "CS");
+
+        when(courseDao.getByName("CS")).thenReturn(existingCourse);
+
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.create(newCourse));
+        assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
         verify(courseDao, never()).create(any(Course.class));
-
     }
 
     @Test
-    void update_shouldNotUpdateCourse_whenCourseWithGivenNameAlreadyExists() {
+    void update() {
+        Course newCourse = new Course(1, "testCourse", "newTestDescription");
+
+        when(courseDao.getByName("testCourse")).thenReturn(new Course(1, "testCourse", "oldTestDescription"));
+        courseService.update(newCourse);
+
+        verify(courseDao).update(newCourse);
+    }
+
+    @Test
+    void update_shouldThrowNotUniqueEntityException_whenCourseWithGivenNameAlreadyExists() {
         Course courseUpdate = new Course(1, "CS");
-        Course courseFromDB = new Course(2, "CS");
+        Course existingCourse = new Course(2, "CS");
 
-        when(courseDao.getByName("CS")).thenReturn(courseFromDB);
-        courseService.update(courseUpdate);
+        when(courseDao.getByName("CS")).thenReturn(existingCourse);
 
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> courseService.update(courseUpdate));
+        assertTrue(thrown.getMessage().contains("Course with name CS already exists."));
         verify(courseDao, never()).update(any(Course.class));
-    }
-
-    @Test
-    void update_shouldUpdateCourse_whenCourseIdIsTheSame() {
-        Course course = new Course(1, "CS");
-
-        when(courseDao.getByName("CS")).thenReturn(course);
-        courseService.update(course);
-
-        verify(courseDao).update(course);
     }
 
     @Test

@@ -1,6 +1,9 @@
 package com.foxminded.school.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -13,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Group;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,9 +53,22 @@ class GroupServiceTest {
     void create() {
         Group group = new Group("CS-34");
 
+        when(groupDao.getByName("CS-34")).thenReturn(null);
         groupService.create(group);
 
         verify(groupDao).create(group);
+    }
+
+    @Test
+    void create_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists() {
+        Group newGroup = new Group("testGroup");
+        Group existingGroup = new Group(2, "testGroup");
+
+        when(groupDao.getByName("testGroup")).thenReturn(existingGroup);
+
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> groupService.create(newGroup));
+        assertTrue(thrown.getMessage().contains("Group with name testGroup already exists."));
+        verify(groupDao, never()).create(any(Group.class));
     }
 
     @Test
@@ -65,13 +82,14 @@ class GroupServiceTest {
     }
 
     @Test
-    void update_shouldNotUpdateGroup_whenGroupWithGivenNameAlreadyExists() {
-        Group groupUpdate = new Group(1, "CS-23");
-        Group groupFromDB = new Group(2, "CS-23");
+    void update_shouldThrowNotUniqueEntityException_whenGroupWithGivenNameAlreadyExists() {
+        Group groupUpdate = new Group(1, "testGroup");
+        Group existingGroup = new Group(2, "testGroup");
 
-        when(groupDao.getByName("CS-23")).thenReturn(groupFromDB);
-        groupService.update(groupUpdate);
+        when(groupDao.getByName("testGroup")).thenReturn(existingGroup);
 
+        Exception thrown = assertThrows(NotUniqueEntityException.class, () -> groupService.update(groupUpdate));
+        assertTrue(thrown.getMessage().contains("Group with name testGroup already exists."));
         verify(groupDao, never()).update(any(Group.class));
     }
 

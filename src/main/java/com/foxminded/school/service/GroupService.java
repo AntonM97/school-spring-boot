@@ -5,9 +5,13 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Group;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class GroupService {
 
     private GroupDao groupDao;
@@ -17,39 +21,42 @@ public class GroupService {
     }
 
     public List<Group> getAll() {
+        log.debug("Attempt to get all groups.");
         return groupDao.getAll();
     }
 
     public Group getById(int id) {
+        log.debug(String.format("Attempt to get group by id=%d", id));
         return groupDao.getById(id);
     }
 
     public void create(Group group) {
-        if (isUnique(group)) {
-            groupDao.create(group);
-        }
+        log.debug(String.format("Attempt to create group %s", group.toString()));
+        checkUniqueness(group);
+        groupDao.create(group);
     }
 
     public void update(Group group) {
-        if (isUnique(group)) {
-            groupDao.update(group);
-        }
+        log.debug(String.format("Attempt to update group %s", group.toString()));
+        checkUniqueness(group);
+        groupDao.update(group);
     }
 
     public void delete(Group group) {
+        log.debug(String.format("Attempt to delete group %s", group.toString()));
         groupDao.delete(group);
     }
 
     public List<Group> getGroupsSmallerThan(int groupSize) {
+        log.debug("GroupService.getGroupSmallerThan(" + groupSize + ")");
         return groupDao.getGroupSmallerThanOrEqual(groupSize);
     }
 
-    private boolean isUnique(Group group) {
-        Group groupFromDB = groupDao.getByName(group.getName());
-        if(group.getId() != 0) {
-            return groupFromDB.getId() == group.getId();
-        }else {
-            return groupFromDB == null;
+    private void checkUniqueness(Group group) {
+        Group existingGroup = groupDao.getByName(group.getName());
+        if (existingGroup != null && existingGroup.getId() != group.getId()) {
+            log.debug(String.format("Groupwith name %s already exists.", group.getName()));
+            throw new NotUniqueEntityException(String.format("Group with name %s already exists.", group.getName()));
         }
     }
 }

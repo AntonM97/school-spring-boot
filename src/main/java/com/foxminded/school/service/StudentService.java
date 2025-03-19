@@ -8,12 +8,15 @@ import org.springframework.stereotype.Service;
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.exceptions.GroupIsFullException;
-import com.foxminded.school.exceptions.StudentAlreadyExistsException;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.exceptions.TooMuchCoursesException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class StudentService {
 
     @Value("${generate-dummy-data.max-courses-per-student}")
@@ -34,67 +37,69 @@ public class StudentService {
     }
 
     public void create(Student student) {
-        if (isUnique(student) && (student.getGroup()==null || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
-            studentDao.create(student);
-            for (Course course : student.getCourses()) {
-                studentDao.addStudentCourses(student.getId(), course.getId());
-            }
+        log.debug(String.format("Attempt to create student %s", student.toString()));
+        checkUniqueness(student);
+        checkCoursesWithinLimits(student);
+        checkGroupNotFull(student);
+        studentDao.create(student);
+        for (Course course : student.getCourses()) {
+            studentDao.addStudentCourses(student.getId(), course.getId());
         }
     }
 
     public void update(Student student) {
-        if (isUnique(student) && (student.getGroup()==null || isGroupNotFull(student)) && areCoursesWithinLimits(student)) {
-            studentDao.update(student);
-            List<Course> savedCourses = courseDao.getByStudentId(student.getId());
-            student.getCourses().stream().filter(c -> !savedCourses.contains(c))
-                    .forEach(c -> studentDao.addStudentCourses(student.getId(), c.getId()));
-            savedCourses.stream().filter(c -> !student.getCourses().contains(c))
-                    .forEach(c -> studentDao.removeStudentFromCourse(student.getId(), c.getId()));
-        }
+        log.debug(String.format("Attempt to update student %s", student.toString()));
+        checkUniqueness(student);
+        checkCoursesWithinLimits(student);
+        checkGroupNotFull(student);
+        studentDao.update(student);
+        log.debug(String.format("Attempt to update courses related to student %s", student.toString()));
+        List<Course> savedCourses = courseDao.getByStudentId(student.getId());
+        student.getCourses().stream().filter(c -> !savedCourses.contains(c))
+                .forEach(c -> studentDao.addStudentCourses(student.getId(), c.getId()));
+        savedCourses.stream().filter(c -> !student.getCourses().contains(c))
+                .forEach(c -> studentDao.removeStudentFromCourse(student.getId(), c.getId()));
     }
 
     public void deleteStudentById(int id) {
+        log.debug(String.format("Attempt to delete student by id=%d", id));
         studentDao.deleteById(id);
     }
 
-    public Student checkIfExistById(int id) {
-        return studentDao.getById(id);
-    }
-
     public List<Student> getStudentsByCourse(Course course) {
+        log.debug(String.format("Attempt to get students related to course %s", course.toString()));
         return studentDao.getByCourseId(course.getId());
     }
 
     public Student getById(int id) {
+        log.debug(String.format("Attempt to get student by id=%d", id));
         return studentDao.getById(id);
     }
 
-    private boolean isUnique(Student student) {
-        Student studentFromDB = studentDao.getByName(student.getFirstName(), student.getLastName());
-        if (studentFromDB == null || (student.getId() != 0 && student.getId() == studentFromDB.getId())) {
-            return true;
-        } else {
-            throw new StudentAlreadyExistsException(String.format("Student with name %s %s already exists in database.", student.getFirstName(), student.getLastName()));
+    private void checkUniqueness(Student student) {
+        Student existentStudent = studentDao.getByName(student.getFirstName(), student.getLastName());
+        if (existentStudent != null && student.getId() != existentStudent.getId()) {
+            log.debug(String.format("Student %s %s already exists.", student.getFirstName(), student.getLastName()));
+            throw new NotUniqueEntityException(String.format("Student with name %s %s already exists.",
+                    student.getFirstName(), student.getLastName()));
         }
     }
 
-    private boolean isGroupNotFull(Student student) {
-        List<Student> studentsFromDB = studentDao.getByGroupId(student.getGroup().getId());
-        if (student.getGroup().getStudents().size() <= maxGroupSize
-                && ((studentsFromDB.contains(student) && studentsFromDB.size() <= maxGroupSize)
-                        || (!studentsFromDB.contains(student) && studentsFromDB.size() < maxGroupSize))) {
-            return true;
-        } else {
-            throw new GroupIsFullException(String.format("You can't add a student. This group already has %d students.",
-                    studentsFromDB.size()));
+    private void checkGroupNotFull(Student student) {
+        if (student.getGroup() != null && studentDao.getByGroupId(student.getGroup().getId()).size() == maxGroupSize) {
+            log.debug(String.format("Can't add student to group %s because it already has %d students.",
+                    student.getGroup().getName(), maxGroupSize));
+            throw new GroupIsFullException(
+                    String.format("Can't add a student. This group already has %d students.", maxGroupSize));
         }
     }
 
-    private boolean areCoursesWithinLimits(Student student) {
-        if (student.getCourses().size() <= maxCoursePerStudent) {
-            return true;
-        } else {
-            throw new TooMuchCoursesException(String.format("Student can't have more than %d courses", maxCoursePerStudent));
+    private void checkCoursesWithinLimits(Student student) {
+        if (student.getCourses().size() > maxCoursePerStudent) {
+            log.debug(String.format("Student has %d courses, but maximum is %d", student.getCourses().size(),
+                    maxCoursePerStudent));
+            throw new TooMuchCoursesException(String.format("Student can't have more than %d courses but had %d",
+                    maxCoursePerStudent, student.getCourses().size()));
         }
     }
 }

@@ -4,6 +4,7 @@ import java.sql.PreparedStatement;
 import java.util.List;
 
 import org.springframework.asm.Type;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -14,12 +15,15 @@ import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.model.Student;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Repository
+@Slf4j
 public class JdbcStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT * FROM students";
     private static final String QUERY_BY_ID = "SELECT * FROM students WHERE student_id=?";
-    private static final String QUERY_BY_NAME = "SELECT * FROM students WHERE first_name=?, last_name = ?";
+    private static final String QUERY_BY_NAME = "SELECT * FROM students WHERE first_name=? AND last_name = ?";
     private static final String QUERY_BY_COURSE_ID = "SELECT s.student_id, s.group_id, s.first_name, s.last_name FROM students s "
             + "JOIN students_courses sc ON s.student_id = sc.student_id WHERE sc.course_id = ?";
     private static final String QUERY_BY_GROUP_ID = "SELECT * FROM students WHERE group_id = ?";
@@ -55,7 +59,12 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public Student getById(int id) {
-        return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_ID, studentRowMapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Student with id=" + id + " wasn't found.");
+            return null;
+        }
     }
 
     @Override
@@ -119,11 +128,16 @@ public class JdbcStudentDao implements StudentDao {
 
     @Override
     public Student getByName(String name, String surname) {
-        return jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_NAME, studentRowMapper, name, surname);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug(String.format("Student with name %s %s wasn't found.", name, surname));
+            return null;
+        }
     }
 
     @Override
     public List<Student> getByGroupId(int groupId) {
-        return jdbcTemplate.query(QUERY_BY_GROUP_ID, studentRowMapper);
+        return jdbcTemplate.query(QUERY_BY_GROUP_ID, studentRowMapper, groupId);
     }
 }

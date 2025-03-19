@@ -3,6 +3,7 @@ package com.foxminded.school.dao.jdbc;
 import java.sql.PreparedStatement;
 import java.util.List;
 
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -12,7 +13,10 @@ import org.springframework.jdbc.support.KeyHolder;
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.model.Course;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Repository
+@Slf4j
 public class JdbcCourseDao implements CourseDao {
 
     private static final String QUERY_BY_NAME = "SELECT * FROM courses WHERE course_name = ?";
@@ -73,11 +77,21 @@ public class JdbcCourseDao implements CourseDao {
 
     @Override
     public Course getById(int id) {
-        return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Course with id=" + id + " wasn't found.");
+            return null;
+        }
     }
 
     @Override
     public Course getByName(String name) {
-        return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Course with name \"" + name + "\" wasn't found.");
+            return null;
+        }
     }
 }

@@ -50,14 +50,14 @@ class GeneratorServiceTest {
 
         List<String> firstNames = Arrays.asList("A");
         List<String> lastNames = Arrays.asList("B");
+        when(reader.readToList("first_names.txt")).thenReturn(firstNames);
+        when(reader.readToList("second_names.txt")).thenReturn(lastNames);
 
         Student student = new Student(1, "A", "B");
         List<Student> students = Arrays.asList(student);
-        when(reader.readToList("first_names.txt")).thenReturn(firstNames);
-        when(reader.readToList("second_names.txt")).thenReturn(lastNames);
         when(randomGenerator.generateStudents(firstNames, lastNames, studentsQuantity)).thenReturn(students);
 
-        List<String> courseNames = Arrays.asList("TestCourseName_testDescription");
+        List<String> courseNames = Arrays.asList("TestCourse_TestDescription");
         when(reader.readToList("courses.txt")).thenReturn(courseNames);
 
         Group group = new Group(1, "AF-23");
@@ -66,10 +66,9 @@ class GeneratorServiceTest {
         List<Group> groups = Arrays.asList(group);
         when(randomGenerator.generateGroups(groupsQuantity)).thenReturn(groups);
 
-        Course course = new Course(1, "TestCourse");
+        Course course = new Course(1, "TestCourse", "TestDescription");
         List<Course> courses = Arrays.asList(course);
         student.getCourses().add(course);
-        when(reader.readToList("courses.txt")).thenReturn(courseNames);
         when(randomGenerator.generateCourses(courseNames)).thenReturn(courses);
         when(randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent)).thenReturn(students);
 

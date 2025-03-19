@@ -3,6 +3,7 @@ package com.foxminded.school.dao.jdbc;
 import java.sql.PreparedStatement;
 import java.util.List;
 
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -12,7 +13,10 @@ import org.springframework.stereotype.Repository;
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Repository
+@Slf4j
 public class JdbcGroupDao implements GroupDao {
 
     private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
@@ -44,7 +48,12 @@ public class JdbcGroupDao implements GroupDao {
 
     @Override
     public Group getById(int id) {
-        return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Group with id=" + id + " wasn't found.");
+            return null;
+        }
     }
 
     @Override
@@ -76,6 +85,11 @@ public class JdbcGroupDao implements GroupDao {
 
     @Override
     public Group getByName(String name) {
-        return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
+        try {
+            return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
+        } catch (EmptyResultDataAccessException e) {
+            log.debug("Group with name " + name + " wasn't found.");
+            return null;
+        }
     }
 }

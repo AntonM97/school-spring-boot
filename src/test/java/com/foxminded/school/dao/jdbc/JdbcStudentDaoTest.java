@@ -42,7 +42,7 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // then
         assertEquals(expected, actual);
     }
-    
+
     @Test
     void getById() {
         // given
@@ -52,14 +52,14 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // then
         assertEquals(expected, actual);
     }
-    
+
     @Test
     void getByCourseId_shouldReturnListOfStudents_whenCoursesAreAssigned() {
-        //given
+        // given
         List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
-        //when
+        // when
         List<Student> actual = studentDao.getByCourseId(1);
-        //then
+        // then
         assertEquals(expected, actual);
     }
 
@@ -120,14 +120,14 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // then
         assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
-    
+
     @Test
     void deleteById() {
-        //given
+        // given
         int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students");
-        //when
+        // when
         studentDao.deleteById(1);
-        //then
+        // then
         assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
     }
 
@@ -150,4 +150,14 @@ class JdbcStudentDaoTest extends TestcontainerTest {
         // then
         assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
     }
+    
+    @Test
+    void getByGroupId() {
+        //given
+        List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
+        //when
+        List<Student> actual = studentDao.getByGroupId(1);
+        //then
+        assertEquals(expected, actual);
+    }    
 }

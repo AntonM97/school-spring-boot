@@ -14,4 +14,4 @@ generate-dummy-data:
      students-quantity: 200
      min-group-size: 10
      max-group-size: 30
-     max-courses-per-student: 33
+     max-courses-per-student: 3

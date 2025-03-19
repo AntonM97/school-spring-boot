@@ -12,6 +12,8 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.jdbc.JdbcTestUtils;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -37,6 +39,11 @@ class JdbcCourseDaoTest extends TestcontainerTest {
         Course actual = courseDao.getById(1);
         // then
         assertEquals(expected, actual);
+    }
+
+    @Test
+    void getById_shouldReturnNull_whenCourseWasNotFound() {
+        assertNull(courseDao.getById(500));
     }
 
     @Test
@@ -102,6 +109,31 @@ class JdbcCourseDaoTest extends TestcontainerTest {
         List<Course> expected = Arrays.asList(new Course(1, "C"));
         // when
         List<Course> actual = courseDao.getByStudentId(1);
+        // then
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    void getByStudentId_shouldReturnEmptyList_whenThereAreNoSuchStudentOrCourses() {
+        // given
+        List<Course> expected = new ArrayList<>();
+        // when
+        List<Course> actual = courseDao.getByStudentId(5678);
+        // then
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    void getByName_shouldReturnNull_whenCourseWithGivenNameDoesNotExist() {
+        assertNull(courseDao.getByName("Non Existent Course Name"));
+    }
+
+    @Test
+    void getByName_shouldReturnCourseWithGivenName_whenExists() {
+        // given
+        Course expected = new Course(1, "C");
+        // when
+        Course actual = courseDao.getByName("C");
         // then
         assertEquals(expected, actual);
     }
