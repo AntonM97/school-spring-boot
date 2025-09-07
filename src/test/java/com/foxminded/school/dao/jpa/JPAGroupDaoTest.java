@@ -1,4 +1,4 @@
-package com.foxminded.school.dao.jdbc;
+package com.foxminded.school.dao.jpa;
 
 import static org.junit.Assert.assertEquals;
 
@@ -22,15 +22,15 @@ import com.foxminded.school.model.Group;
 @SqlMergeMode(MergeMode.MERGE)
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
         "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-@JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcGroupDao.class,
+@JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JPAGroupDao.class,
         JdbcTemplate.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class JdbcGroupDaoTest extends TestcontainerTest {
+class JPAGroupDaoTest extends TestcontainerTest {
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private JdbcTemplate jdbcTemplate;//TODO change the source
     @Autowired
-    private JdbcGroupDao groupDao;
+    private JPAGroupDao groupDao;
 
     @Test
     void getById() {

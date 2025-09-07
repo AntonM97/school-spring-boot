@@ -2,7 +2,10 @@ package com.foxminded.school.dao;
 
 import java.util.List;
 
-public interface GenericDao<T> {
+
+import org.springframework.data.repository.CrudRepository;
+
+public interface GenericDao<T> extends CrudRepository<T, Integer> {//TODO solve the problem
 
     T getById(int id);
 

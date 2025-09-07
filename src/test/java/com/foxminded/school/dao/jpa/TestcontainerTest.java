@@ -1,4 +1,4 @@
-package com.foxminded.school.dao.jdbc;
+package com.foxminded.school.dao.jpa;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;

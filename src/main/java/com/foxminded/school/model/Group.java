@@ -4,12 +4,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "groups")
 public class Group {
 
+    @Id 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "group_id")
     private int id;
+    @Column(name = "group_name")
     private String name;
-    private List<Student> students = new ArrayList<>();
-
+    @OneToMany
+    private List<Student> students = new ArrayList<>();//TODO add description of connection
+//TODO check if works
     public Group() {
     }
 

@@ -2,11 +2,24 @@ package com.foxminded.school.model;
 
 import java.util.Objects;
 
-public class Course {
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
+@Entity
+public class Course {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "course_id")
     private int id;
+    @Column(name = "course_name")
     private String name;
+    @Column(name = "course_description")
     private String description;
+    
 
     public Course() {
     }

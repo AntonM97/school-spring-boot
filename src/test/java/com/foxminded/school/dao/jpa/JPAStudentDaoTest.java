@@ -1,4 +1,4 @@
-package com.foxminded.school.dao.jdbc;
+package com.foxminded.school.dao.jpa;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -17,6 +17,8 @@ import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
+import com.foxminded.school.dao.jpa.JPAGroupDao;
+import com.foxminded.school.dao.jpa.JPAStudentDao;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
@@ -24,14 +26,14 @@ import com.foxminded.school.model.Student;
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
         "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcTemplate.class,
-        JdbcStudentDao.class, JdbcGroupDao.class }))
+        JPAStudentDao.class, JPAGroupDao.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class JdbcStudentDaoTest extends TestcontainerTest {
+class JPAStudentDaoTest extends TestcontainerTest {
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private JdbcTemplate jdbcTemplate;//TODO change the source
     @Autowired
-    private JdbcStudentDao studentDao;
+    private JPAStudentDao studentDao;
 
     @Test
     void getAll_shouldReturnListOfStudents() {

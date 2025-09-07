@@ -1,7 +1,8 @@
-package com.foxminded.school.dao.jdbc;
+package com.foxminded.school.dao.jpa;
 
 import java.sql.PreparedStatement;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.asm.Type;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -19,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Repository
 @Slf4j
-public class JdbcStudentDao implements StudentDao {
+public class JPAStudentDao implements StudentDao {//TODO solve the methods
 
     private static final String QUERY_ALL = "SELECT * FROM students";
     private static final String QUERY_BY_ID = "SELECT * FROM students WHERE student_id=?";
@@ -36,7 +37,7 @@ public class JdbcStudentDao implements StudentDao {
     private JdbcTemplate jdbcTemplate;
     private GroupDao groupDao;
 
-    public JdbcStudentDao(JdbcTemplate jdbcTemplate, GroupDao groupDao) {
+    public JPAStudentDao(JdbcTemplate jdbcTemplate, GroupDao groupDao) {
         this.jdbcTemplate = jdbcTemplate;
         this.groupDao = groupDao;
     }
@@ -139,5 +140,71 @@ public class JdbcStudentDao implements StudentDao {
     @Override
     public List<Student> getByGroupId(int groupId) {
         return jdbcTemplate.query(QUERY_BY_GROUP_ID, studentRowMapper, groupId);
+    }
+
+    @Override
+    public <S extends Student> S save(S entity) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public <S extends Student> Iterable<S> saveAll(Iterable<S> entities) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public Optional<Student> findById(Integer id) {
+        // TODO Auto-generated method stub
+        return Optional.empty();
+    }
+
+    @Override
+    public boolean existsById(Integer id) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+
+    @Override
+    public Iterable<Student> findAll() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public Iterable<Student> findAllById(Iterable<Integer> ids) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public long count() {
+        // TODO Auto-generated method stub
+        return 0;
+    }
+
+    @Override
+    public void deleteById(Integer id) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void deleteAllById(Iterable<? extends Integer> ids) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void deleteAll(Iterable<? extends Student> entities) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void deleteAll() {
+        // TODO Auto-generated method stub
+        
     }
 }

@@ -1,7 +1,8 @@
-package com.foxminded.school.dao.jdbc;
+package com.foxminded.school.dao.jpa;
 
 import java.sql.PreparedStatement;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,11 +14,13 @@ import org.springframework.stereotype.Repository;
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 
 @Repository
 @Slf4j
-public class JdbcGroupDao implements GroupDao {
+public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
 
     private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
     private static final String QUERY_ALL = "SELECT * FROM groups";
@@ -28,9 +31,11 @@ public class JdbcGroupDao implements GroupDao {
     private static final String GET_GROUP_SMALLER_THAN = "SELECT g.group_id, g.group_name, COUNT(s.student_id) "
             + "FROM groups g LEFT JOIN students s ON g.group_id=s.group_id GROUP BY g.group_id HAVING COUNT(s.student_id)<=?";
 
+    @PersistenceContext
+    private EntityManager em;
     private JdbcTemplate jdbcTemplate;
 
-    public JdbcGroupDao(JdbcTemplate jdbcTemplate) {
+    public JPAGroupDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -91,5 +96,71 @@ public class JdbcGroupDao implements GroupDao {
             log.debug("Group with name " + name + " wasn't found.");
             return null;
         }
+    }
+
+    @Override
+    public <S extends Group> S save(S entity) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public <S extends Group> Iterable<S> saveAll(Iterable<S> entities) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public Optional<Group> findById(Integer id) {
+        // TODO Auto-generated method stub
+        return Optional.empty();
+    }
+
+    @Override
+    public boolean existsById(Integer id) {
+        // TODO Auto-generated method stub
+        return false;
+    }
+
+    @Override
+    public Iterable<Group> findAll() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public Iterable<Group> findAllById(Iterable<Integer> ids) {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public long count() {
+        // TODO Auto-generated method stub
+        return 0;
+    }
+
+    @Override
+    public void deleteById(Integer id) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void deleteAllById(Iterable<? extends Integer> ids) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void deleteAll(Iterable<? extends Group> entities) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void deleteAll() {
+        // TODO Auto-generated method stub
+        
     }
 }
