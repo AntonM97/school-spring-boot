@@ -16,15 +16,15 @@ import jakarta.persistence.Table;
 @Table(name = "groups")
 public class Group {
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "group_id")
     private int id;
     @Column(name = "group_name")
     private String name;
     @OneToMany
-    private List<Student> students = new ArrayList<>();//TODO add description of connection
-//TODO check if works
+    private List<Student> students = new ArrayList<>();// TODO add description of connection
+
     public Group() {
     }
 

@@ -27,8 +27,8 @@ public class Student {
     @Column(name = "group_id")
     @ManyToOne
     private Group group;
-    
-    private List<Course> courses = new ArrayList<>();//TODO add description of connection
+
+    private List<Course> courses = new ArrayList<>();// TODO add description of connection
 
     public Student() {
     }
