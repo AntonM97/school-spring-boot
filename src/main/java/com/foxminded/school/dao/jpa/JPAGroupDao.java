@@ -32,11 +32,10 @@ public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
             + "FROM groups g LEFT JOIN students s ON g.group_id=s.group_id GROUP BY g.group_id HAVING COUNT(s.student_id)<=?";
 
     @PersistenceContext
-    private EntityManager em;
-    private JdbcTemplate jdbcTemplate;
+    private EntityManager entityManager;
 
-    public JPAGroupDao(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public JPAGroupDao(EntityManager entityManager) {
+        this.entityManager = entityManager;
     }
 
     public RowMapper<Group> groupRowMapper = (rs, rowNum) -> {
@@ -96,71 +95,5 @@ public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
             log.debug("Group with name " + name + " wasn't found.");
             return null;
         }
-    }
-
-    @Override
-    public <S extends Group> S save(S entity) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public <S extends Group> Iterable<S> saveAll(Iterable<S> entities) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public Optional<Group> findById(Integer id) {
-        // TODO Auto-generated method stub
-        return Optional.empty();
-    }
-
-    @Override
-    public boolean existsById(Integer id) {
-        // TODO Auto-generated method stub
-        return false;
-    }
-
-    @Override
-    public Iterable<Group> findAll() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public Iterable<Group> findAllById(Iterable<Integer> ids) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public long count() {
-        // TODO Auto-generated method stub
-        return 0;
-    }
-
-    @Override
-    public void deleteById(Integer id) {
-        // TODO Auto-generated method stub
-        
-    }
-
-    @Override
-    public void deleteAllById(Iterable<? extends Integer> ids) {
-        // TODO Auto-generated method stub
-        
-    }
-
-    @Override
-    public void deleteAll(Iterable<? extends Group> entities) {
-        // TODO Auto-generated method stub
-        
-    }
-
-    @Override
-    public void deleteAll() {
-        // TODO Auto-generated method stub
-        
     }
 }

@@ -21,6 +21,8 @@ import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.model.Course;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 
 @Repository
@@ -28,6 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 public class JPACourseDao implements CourseDao {//TODO what to do with methods?
 
     private static final String QUERY_BY_NAME = "SELECT * FROM courses WHERE course_name = ?";
+    
     private static final String QUERY_ALL = "SELECT * FROM courses";
     private static final String QUERY_BY_ID = "SELECT * FROM courses WHERE course_id=?";
     private static final String ADD_COURSE = "INSERT INTO courses (course_name, course_description) VALUES (?, ?)";
@@ -36,6 +39,7 @@ public class JPACourseDao implements CourseDao {//TODO what to do with methods?
     private static final String QUERY_COURSES_OF_STUDENT = "SELECT * FROM  courses LEFT JOIN students_courses ON "
             + "courses.course_id = students_courses.course_id WHERE students_courses.student_id = ?";
 
+    @PersistenceContext
     private EntityManager entityManager;
 
     public JPACourseDao(EntityManager entityManager) {
@@ -52,11 +56,20 @@ public class JPACourseDao implements CourseDao {//TODO what to do with methods?
 
     @Override
     public List<Course> getAll() {
-        return jdbcTemplate.query(QUERY_ALL, courseRowMapper);
+        EntityTransaction et= entityManager.getTransaction();
+        et.begin();
+        
+        
+        
+        //TODO remove return jdbcTemplate.query(QUERY_ALL, courseRowMapper);
     }
 
     @Override
     public void create(Course course) {
+        entityManager.persist(course);
+        
+        //TODO remove
+        /*
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(ADD_COURSE, new String[] { "course_id" });
@@ -66,106 +79,52 @@ public class JPACourseDao implements CourseDao {//TODO what to do with methods?
         }, keyHolder);
 
         course.setId(keyHolder.getKey().intValue());
+        */
     }
 
     @Override
     public void update(Course course) {
-        jdbcTemplate.update(COURSE_UPDATE, course.getName(), course.getDescription(), course.getId());
+        entityManager.refresh(course);
+        //TODO remove jdbcTemplate.update(COURSE_UPDATE, course.getName(), course.getDescription(), course.getId());
     }
 
     @Override
     public void delete(Course course) {
-        jdbcTemplate.update(COURSE_DELETE_BY_ID, course.getId());
+        entityManager.remove(course);
+        
+        //TODO remove jdbcTemplate.update(COURSE_DELETE_BY_ID, course.getId());
     }
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
+        
+        
+        //TODO return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
     }
 
     @Override
     public Course getById(int id) {
-        try {
-            return jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
+        return entityManager.find(Course.class, id );
+       /* try {
+            
+            return entityManager.get
+                    jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
             log.debug("Course with id=" + id + " wasn't found.");
             return null;
-        }
+        }*/
     }
 
     @Override
     public Course getByName(String name) {
-        try {
+        
+        return entityManager.find(null, name);
+        /*try {
             return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
         } catch (EmptyResultDataAccessException e) {
             log.debug("Course with name \"" + name + "\" wasn't found.");
             return null;
-        }
+        }*/
     }
 
-    @Override
-    public <S extends Course> S save(S entity) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public <S extends Course> Iterable<S> saveAll(Iterable<S> entities) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public Optional<Course> findById(Integer id) {
-        // TODO Auto-generated method stub
-        return Optional.empty();
-    }
-
-    @Override
-    public boolean existsById(Integer id) {
-        // TODO Auto-generated method stub
-        return false;
-    }
-
-    @Override
-    public Iterable<Course> findAll() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public Iterable<Course> findAllById(Iterable<Integer> ids) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public long count() {
-        // TODO Auto-generated method stub
-        return 0;
-    }
-
-    @Override
-    public void deleteById(Integer id) {
-        // TODO Auto-generated method stub
-        
-    }
-
-    @Override
-    public void deleteAllById(Iterable<? extends Integer> ids) {
-        // TODO Auto-generated method stub
-        
-    }
-
-    @Override
-    public void deleteAll(Iterable<? extends Course> entities) {
-        // TODO Auto-generated method stub
-        
-    }
-
-    @Override
-    public void deleteAll() {
-        // TODO Auto-generated method stub
-        
-    }
 }
