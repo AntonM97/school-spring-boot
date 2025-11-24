@@ -3,10 +3,7 @@
              xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd"
              version="2.0">
 
-    <persistence-unit name="org.hibernate.tutorial.jpa">   
-        <description>
-            Persistence unit for the Jakarta Persistence tutorial of the Hibernate Getting Started Guide
-        </description>
+    <persistence-unit name="com.foxminded.school">
 
         <class>com.foxminded.school.model.Course</class>
         <class>com.foxminded.school.model.Group</class>
