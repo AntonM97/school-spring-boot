@@ -22,9 +22,11 @@ import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.jpa.JPACourseDao;
 import com.foxminded.school.model.Course;
 
+import jakarta.persistence.EntityManager;
+
 
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
-        "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+"/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {
         JPACourseDao.class}))
 @AutoConfigureTestDatabase(replace = Replace.NONE)
@@ -33,6 +35,8 @@ class JPACourseDaoTest extends TestcontainerTest {
     
     @Autowired
     private CourseDao courseDao;
+    @Autowired
+    private EntityManager em;
 
     @Test
     void getById() {
@@ -58,33 +62,32 @@ class JPACourseDaoTest extends TestcontainerTest {
         // then
         assertEquals(expected, actual);
     }
-/*
+
     @Test
     void create_shouldAddCourseToDBAndAddId() {
         // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
         Course course = new Course();
         course.setName("C3");
         course.setDescription("description");
         // when
         courseDao.create(course);
         // then
-        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
         assertEquals(3, course.getId());
     }
 
     @Test
     void create_shouldAddCoursesEvenWithoutDescription() {
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
+        //given
         Course course = new Course();
         course.setName("C3");
-        // when
+        //when
         courseDao.create(course);
-        // then
-        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
-        assertEquals(3, course.getId());
+        //then
+        assertNotNull(course.getId());
+        Course persisted = em.find(Course.class, course.getId());
+        assertEquals(course, persisted);
     }
-
+    /*
     @Test
     void update() {
         // given
@@ -139,5 +142,6 @@ class JPACourseDaoTest extends TestcontainerTest {
         Course actual = courseDao.getByName("C");
         // then
         assertEquals(expected, actual);
-    }*/
+    }
+    */
 }

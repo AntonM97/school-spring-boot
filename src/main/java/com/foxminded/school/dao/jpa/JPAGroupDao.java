@@ -1,6 +1,7 @@
 package com.foxminded.school.dao.jpa;
 
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,9 +34,10 @@ public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
 
     @PersistenceContext
     private EntityManager entityManager;
+    
+    
 
-    public JPAGroupDao(EntityManager entityManager) {
-        this.entityManager = entityManager;
+    public JPAGroupDao() {
     }
 
     public RowMapper<Group> groupRowMapper = (rs, rowNum) -> {
@@ -47,46 +49,34 @@ public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
 
     @Override
     public List<Group> getAll() {
-        return jdbcTemplate.query(QUERY_ALL, groupRowMapper);
+        return new ArrayList<Group>(); //jdbcTemplate.query(QUERY_ALL, groupRowMapper);
     }
 
     @Override
     public Group getById(int id) {
-        try {
-            return jdbcTemplate.queryForObject(QUERY_BY_ID, groupRowMapper, id);
-        } catch (EmptyResultDataAccessException e) {
-            log.debug("Group with id=" + id + " wasn't found.");
-            return null;
-        }
+        return entityManager.find(Group.class, id);
     }
 
     @Override
     public void create(Group group) {
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(GROUP_INSERTION, new String[] { "group_id" });
-            ps.setString(1, group.getName());
-            return ps;
-        }, keyHolder);
-
-        group.setId(keyHolder.getKey().intValue());
+        entityManager.persist(group);
     }
 
     @Override
     public void update(Group group) {
-        jdbcTemplate.update(GROUP_UPDATE, group.getName(), group.getId());
+        entityManager.refresh(group);
     }
 
     @Override
     public void delete(Group group) {
-        jdbcTemplate.update(GROUP_DELETE, group.getId());
+        entityManager.remove(group);
     }
 
     @Override
     public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity) {
-        return jdbcTemplate.query(GET_GROUP_SMALLER_THAN, groupRowMapper, studentsQuantity);
+        return new ArrayList<Group>();//TODO jdbcTemplate.query(GET_GROUP_SMALLER_THAN, groupRowMapper, studentsQuantity);
     }
-
+/*
     @Override
     public Group getByName(String name) {
         try {
@@ -95,5 +85,5 @@ public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
             log.debug("Group with name " + name + " wasn't found.");
             return null;
         }
-    }
+    }*/
 }

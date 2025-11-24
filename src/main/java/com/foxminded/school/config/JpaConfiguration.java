@@ -1,5 +1,6 @@
 package com.foxminded.school.config;
 
+import java.util.Properties;
 import java.util.Scanner;
 
 import javax.sql.DataSource;
@@ -8,17 +9,25 @@ import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.JpaVendorAdapter;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceUnit;
 
 @Configuration
+@EnableJpaRepositories(basePackages = "com.foxminded.school.dao") // adjust package
+@EnableTransactionManagement
 public class JpaConfiguration {
-    
-//TODO find working config
+
     @Value("${spring.datasource.url}")
     private String url;
     @Value("${spring.datasource.username}")
@@ -28,11 +37,6 @@ public class JpaConfiguration {
     @Value("${spring.datasource.driver-class-name}")
     private String driverClassName;
 
-    private static SessionFactory sessionFactory;
-    
-    @PersistenceUnit
-    private static EntityManagerFactory entityManagerFactory;
-    
     @Bean
     DataSource dataSource() {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
@@ -45,10 +49,25 @@ public class JpaConfiguration {
     }
 
     @Bean
-    JdbcTemplate jdbcTemplate(DataSource dataSource) {
-        return new JdbcTemplate(dataSource);
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource,
+            JpaVendorAdapter jpaVendorAdapter) {
+        LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
+        emf.setDataSource(dataSource);
+        emf.setJpaVendorAdapter(jpaVendorAdapter);
+        emf.setPackagesToScan("com.foxminded.school.model");
+        return emf;
     }
 
+    @Bean
+    public JpaVendorAdapter jpaVendorAdapter() {
+        return new HibernateJpaVendorAdapter();
+    }
+
+    @Bean
+    public PlatformTransactionManager transactionManager(EntityManagerFactory emf) {        
+        return new JpaTransactionManager(emf);
+    }
+        
     @Bean
     Scanner scanner() {
         return new Scanner(System.in);

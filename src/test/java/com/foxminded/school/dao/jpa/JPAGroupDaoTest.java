@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -19,6 +20,10 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 
 import com.foxminded.school.model.Group;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceContext;
+
 @SqlMergeMode(MergeMode.MERGE)
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
         "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
@@ -29,9 +34,12 @@ class JPAGroupDaoTest extends TestcontainerTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;//TODO change the source
+    
+    @PersistenceContext
+    private EntityManagerFactory emf;
     @Autowired
-    private JPAGroupDao groupDao;
-
+    private JPAGroupDao groupDao;    
+    
     @Test
     void getById() {
         // given
@@ -50,6 +58,18 @@ class JPAGroupDaoTest extends TestcontainerTest {
         List<Group> actual = groupDao.getAll();
         // then
         assertEquals(expected, actual);
+    }
+    
+    @Test
+    void createJpa() {
+        Group g = new Group("TestGroup");
+        
+        EntityManager em = emf.createEntityManager();
+            em.getTransaction().begin();
+            em.persist(g);
+            em.getTransaction().commit();;
+        
+        System.out.println("some group probably saved.");
     }
 
     @Test

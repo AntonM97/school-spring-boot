@@ -45,6 +45,9 @@ public class JPAStudentDao implements StudentDao {//TODO solve the methods
         this.entityManager = entityManager;
         this.groupDao = groupDao;
     }
+    
+    public JPAStudentDAO() {
+    }
 
     RowMapper<Student> studentRowMapper = (rs, rowNum) -> {
         Student s = new Student();
