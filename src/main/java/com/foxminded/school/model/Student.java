@@ -9,6 +9,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
@@ -24,11 +25,10 @@ public class Student {
     private String firstName;
     @Column(name = "last_name")
     private String lastName;
-    @Column(name = "group_id")
     @ManyToOne
     private Group group;
-
-    private List<Course> courses = new ArrayList<>();// TODO add description of connection
+    @ManyToMany
+    private List<Course> courses = new ArrayList<>();
 
     public Student() {
     }
