@@ -1,8 +1,6 @@
 package com.foxminded.school.dao.jpa;
 
-import java.util.ArrayList;
 import java.util.List;
-
 
 import org.springframework.stereotype.Repository;
 
@@ -10,82 +8,64 @@ import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.model.Course;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
 import lombok.extern.slf4j.Slf4j;
 
 @Repository
 @Slf4j
-public class JPACourseDao implements CourseDao {//TODO what to do with methods?
+public class JPACourseDao implements CourseDao {// TODO what to do with methods?
 
-    private static final String QUERY_BY_NAME = "SELECT * FROM courses WHERE course_name = ?";
-    
-    private static final String QUERY_ALL = "SELECT * FROM courses";
-    private static final String QUERY_BY_ID = "SELECT * FROM courses WHERE course_id=?";
-    private static final String ADD_COURSE = "INSERT INTO courses (course_name, course_description) VALUES (?, ?)";
-    private static final String COURSE_UPDATE = "UPDATE courses SET course_name=?, course_description=? WHERE course_id=?";
-    private static final String COURSE_DELETE_BY_ID = "DELETE FROM courses WHERE course_id=?";
-    private static final String QUERY_COURSES_OF_STUDENT = "SELECT * FROM  courses LEFT JOIN students_courses ON "
-            + "courses.course_id = students_courses.course_id WHERE students_courses.student_id = ?";
+    private static final String QUERY_BY_NAME = "SELECT c FROM Course c WHERE c.name = :name";
+    private static final String QUERY_ALL = "SELECT c FROM Course c";
+    private static final String QUERY_COURSES_OF_STUDENT = "SELECT c FROM Course c JOIN c.students s WHERE s.studentId = :studentId";//TODO rewrite request
 
-    private EntityManager entityManager;
+    @PersistenceContext
+    private EntityManager em;
 
     public JPACourseDao(EntityManager entityManager) {
-        this.entityManager = entityManager;
+        this.em = entityManager;
     }
-    
 
     @Override
     public List<Course> getAll() {
-        EntityTransaction transaction= entityManager.getTransaction();
-        transaction.begin();
-        return new ArrayList<Course>();
+        TypedQuery<Course> query = em.createQuery(QUERY_ALL, Course.class);
+        return query.getResultList();
     }
 
     @Override
     public void create(Course course) {
-        entityManager.persist(course);
+        em.persist(course);
     }
 
     @Override
-    public void update(Course course) {
-        entityManager.refresh(course);
+    public void update(Course course) {//TODO check control of lifecycle
+        em.refresh(course);
     }
 
     @Override
     public void delete(Course course) {
-        entityManager.remove(course);
+        em.remove(course);
     }
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        return new ArrayList<Course>();
-        
-        //TODO return jdbcTemplate.query(QUERY_COURSES_OF_STUDENT, courseRowMapper, studentId);
+        return em.createQuery(QUERY_COURSES_OF_STUDENT, Course.class).setParameter("studentId", studentId).getResultList();
     }
 
     @Override
     public Course getById(int id) {
-        return entityManager.find(Course.class, id );
-       /* try {
-            
-            return entityManager.get
-                    jdbcTemplate.queryForObject(QUERY_BY_ID, courseRowMapper, id);
-        } catch (EmptyResultDataAccessException e) {
-            log.debug("Course with id=" + id + " wasn't found.");
-            return null;
-        }*/
+        return em.find(Course.class, id);
     }
 
     @Override
     public Course getByName(String name) {
-        
-        return entityManager.find(null, name);
-        /*try {
-            return jdbcTemplate.queryForObject(QUERY_BY_NAME, courseRowMapper, name);
-        } catch (EmptyResultDataAccessException e) {
-            log.debug("Course with name \"" + name + "\" wasn't found.");
+        try {
+            return em.createQuery(QUERY_BY_NAME, Course.class).setParameter("name", name).getSingleResult();
+        }catch(NoResultException e) {
             return null;
-        }*/
+        }
     }
 
 }
