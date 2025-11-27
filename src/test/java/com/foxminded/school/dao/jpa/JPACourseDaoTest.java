@@ -6,23 +6,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace;
-import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.jdbc.JdbcTestUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import com.foxminded.school.dao.CourseDao;
-import com.foxminded.school.dao.jpa.JPACourseDao;
 import com.foxminded.school.model.Course;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
@@ -31,11 +28,10 @@ import jakarta.persistence.EntityManager;
         JPACourseDao.class}))
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 class JPACourseDaoTest extends TestcontainerTest {
-  //TODO change the source entity manager instead of jdbc dao
     
     @Autowired
     private CourseDao courseDao;
-    @Autowired
+    @PersistenceContext
     private EntityManager em;
 
     @Test
@@ -72,7 +68,7 @@ class JPACourseDaoTest extends TestcontainerTest {
         // when
         courseDao.create(course);
         // then
-        assertEquals(3, course.getId());
+        assertEquals(3, course.getId());//TODO fix the test
     }
 
     @Test
@@ -87,26 +83,31 @@ class JPACourseDaoTest extends TestcontainerTest {
         Course persisted = em.find(Course.class, course.getId());
         assertEquals(course, persisted);
     }
-    /*
+    
     @Test
     void update() {
-        // given
-        Course course = new Course(1, "B");
+     // given
+        Course course = new Course(0, "C");
+        em.persist(course);
+        em.flush();
         // when
+        course.setName("B");
         courseDao.update(course);
         // then
-        assertEquals(1,
-                JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "courses", "course_name='B' and course_id=1"));
+        Course updated = em.find(Course.class, course.getId());
+        assertEquals("B", updated.getName());
     }
 
     @Test
     void delete() {
         // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses");
+        Course course = new Course(0, "C");
+        em.persist(course);
+        em.flush();
         // when
-        courseDao.delete(new Course(1, "C"));
+        courseDao.delete(course);
         // then
-        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "courses"));
+        assertNull(em.find(Course.class, course.getId()));
     }
 
     @Test
@@ -143,5 +144,4 @@ class JPACourseDaoTest extends TestcontainerTest {
         // then
         assertEquals(expected, actual);
     }
-    */
 }

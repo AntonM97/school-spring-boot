@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,6 +19,7 @@ import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
+import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
 import jakarta.persistence.EntityManager;
@@ -27,18 +29,15 @@ import jakarta.persistence.PersistenceContext;
 @SqlMergeMode(MergeMode.MERGE)
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
         "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-@JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JPAGroupDao.class,
-        JdbcTemplate.class }))
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {
+        JPAGroupDao.class}))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class JPAGroupDaoTest extends TestcontainerTest {
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;//TODO change the source
     
     @PersistenceContext
-    private EntityManagerFactory emf;
+    private EntityManager em;
     @Autowired
-    private JPAGroupDao groupDao;    
+    private GroupDao groupDao;    
     
     @Test
     void getById() {
@@ -58,18 +57,6 @@ class JPAGroupDaoTest extends TestcontainerTest {
         List<Group> actual = groupDao.getAll();
         // then
         assertEquals(expected, actual);
-    }
-    
-    @Test
-    void createJpa() {
-        Group g = new Group("TestGroup");
-        
-        EntityManager em = emf.createEntityManager();
-            em.getTransaction().begin();
-            em.persist(g);
-            em.getTransaction().commit();;
-        
-        System.out.println("some group probably saved.");
     }
 
     @Test

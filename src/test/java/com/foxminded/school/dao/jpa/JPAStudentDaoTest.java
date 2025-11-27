@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,7 @@ import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
+import com.foxminded.school.dao.StudentDao;
 import com.foxminded.school.dao.jpa.JPAGroupDao;
 import com.foxminded.school.dao.jpa.JPAStudentDao;
 import com.foxminded.school.model.Group;
@@ -25,7 +27,7 @@ import com.foxminded.school.model.Student;
 @SqlMergeMode(MergeMode.MERGE)
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
         "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-@JdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JdbcTemplate.class,
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {
         JPAStudentDao.class, JPAGroupDao.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class JPAStudentDaoTest extends TestcontainerTest {
@@ -33,7 +35,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;//TODO change the source
     @Autowired
-    private JPAStudentDao studentDao;
+    private StudentDao studentDao;
 
     @Test
     void getAll_shouldReturnListOfStudents() {
