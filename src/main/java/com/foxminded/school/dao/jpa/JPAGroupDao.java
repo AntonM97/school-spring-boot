@@ -13,6 +13,7 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import com.foxminded.school.dao.GroupDao;
+import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 
 import jakarta.persistence.EntityManager;
@@ -21,21 +22,15 @@ import lombok.extern.slf4j.Slf4j;
 
 @Repository
 @Slf4j
-public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
+public class JPAGroupDao implements GroupDao {// TODO what to do with methods?
 
-    private static final String GROUP_INSERTION = "INSERT INTO groups(group_name) VALUES (?)";
-    private static final String QUERY_ALL = "SELECT * FROM groups";
-    private static final String QUERY_BY_NAME = "SELECT * FROM groups WHERE group_name = ?";
-    private static final String QUERY_BY_ID = "SELECT * FROM groups WHERE group_id=?";
-    private static final String GROUP_UPDATE = "UPDATE groups SET group_name = ? WHERE group_id = ?";
-    private static final String GROUP_DELETE = "DELETE FROM groups WHERE group_id=?";
+    private static final String QUERY_ALL = "SELECT g FROM Group g";
+    private static final String QUERY_BY_NAME = "SELECT g FROM Group g WHERE name = :name";
     private static final String GET_GROUP_SMALLER_THAN = "SELECT g.group_id, g.group_name, COUNT(s.student_id) "
             + "FROM groups g LEFT JOIN students s ON g.group_id=s.group_id GROUP BY g.group_id HAVING COUNT(s.student_id)<=?";
 
     @PersistenceContext
-    private EntityManager entityManager;
-    
-    
+    private EntityManager em;
 
     public JPAGroupDao() {
     }
@@ -49,41 +44,36 @@ public class JPAGroupDao implements GroupDao {//TODO what to do with methods?
 
     @Override
     public List<Group> getAll() {
-        return new ArrayList<Group>(); //jdbcTemplate.query(QUERY_ALL, groupRowMapper);
+        return em.createQuery(QUERY_ALL, Group.class).getResultList();
     }
 
     @Override
     public Group getById(int id) {
-        return entityManager.find(Group.class, id);
+        return em.find(Group.class, id);
     }
 
     @Override
     public void create(Group group) {
-        entityManager.persist(group);
+        em.persist(group);
     }
 
     @Override
     public void update(Group group) {
-        entityManager.refresh(group);
+        em.merge(group);
     }
 
     @Override
     public void delete(Group group) {
-        entityManager.remove(group);
+        em.remove(group);
     }
 
     @Override
     public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity) {
-        return new ArrayList<Group>();//TODO jdbcTemplate.query(GET_GROUP_SMALLER_THAN, groupRowMapper, studentsQuantity);
+        return em.createQuery(GET_GROUP_SMALLER_THAN, Group.class).setParameter("count", studentsQuantity);
     }
-/*
+
     @Override
     public Group getByName(String name) {
-        try {
-            return jdbcTemplate.queryForObject(QUERY_BY_NAME, groupRowMapper, name);
-        } catch (EmptyResultDataAccessException e) {
-            log.debug("Group with name " + name + " wasn't found.");
-            return null;
-        }
-    }*/
+        return em.createQuery(QUERY_BY_NAME, Group.class).setParameter("name", name).getSingleResult();
+    }
 }
