@@ -41,7 +41,7 @@ public class JPACourseDao implements CourseDao {// TODO what to do with methods?
 
     @Override
     public void update(Course course) {//TODO check control of lifecycle
-        em.refresh(course);
+        em.merge(course);
     }
 
     @Override
