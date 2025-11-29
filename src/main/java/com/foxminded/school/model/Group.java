@@ -23,7 +23,7 @@ public class Group {
     @Column(name = "group_name")
     private String name;
     @OneToMany(mappedBy = "group")
-    private List<Student> students = new ArrayList<>();// TODO add description of connection
+    private List<Student> students = new ArrayList<>();
 
     public Group() {
     }
