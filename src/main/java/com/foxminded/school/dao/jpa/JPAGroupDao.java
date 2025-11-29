@@ -2,7 +2,6 @@ package com.foxminded.school.dao.jpa;
 
 import java.util.List;
 
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import com.foxminded.school.dao.GroupDao;
@@ -14,26 +13,18 @@ import lombok.extern.slf4j.Slf4j;
 
 @Repository
 @Slf4j
-public class JPAGroupDao implements GroupDao {// TODO what to do with methods?
+public class JPAGroupDao implements GroupDao {
 
     private static final String QUERY_ALL = "SELECT g FROM Group g";
     private static final String QUERY_BY_NAME = "SELECT g FROM Group g WHERE name = :name";
     private static final String GET_GROUP_SMALLER_THAN = "SELECT g.id, g.name, COUNT(s.id)"
-            + " FROM Group g LEFT JOIN g.students s GROUP BY g.id, g.name "
-            + "HAVING COUNT(s.studentId) <= :count";
+            + " FROM Group g LEFT JOIN g.students s GROUP BY g.id, g.name HAVING COUNT(s.studentId) <= :count";
 
     @PersistenceContext
     private EntityManager em;
 
     public JPAGroupDao() {
     }
-
-    public RowMapper<Group> groupRowMapper = (rs, rowNum) -> {
-        Group group = new Group();
-        group.setId(rs.getInt("group_id"));
-        group.setName(rs.getString("group_name"));
-        return group;
-    };
 
     @Override
     public List<Group> getAll() {
@@ -62,7 +53,8 @@ public class JPAGroupDao implements GroupDao {// TODO what to do with methods?
 
     @Override
     public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity) {
-        return em.createQuery(GET_GROUP_SMALLER_THAN, Group.class).setParameter("count", studentsQuantity).getResultList();
+        return em.createQuery(GET_GROUP_SMALLER_THAN, Group.class).setParameter("count", studentsQuantity)
+                .getResultList();
     }
 
     @Override
