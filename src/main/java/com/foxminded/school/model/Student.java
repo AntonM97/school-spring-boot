@@ -25,6 +25,7 @@ public class Student {
     private String firstName;
     @Column(name = "last_name")
     private String lastName;
+    @Column(name="group_id", nullable = true)
     @ManyToOne
     private Group group;
     @ManyToMany
