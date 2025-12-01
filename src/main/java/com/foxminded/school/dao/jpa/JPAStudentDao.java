@@ -1,19 +1,12 @@
 package com.foxminded.school.dao.jpa;
 
-import java.sql.PreparedStatement;
 import java.util.List;
-import java.util.Optional;
 
-import org.springframework.asm.Type;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.dao.StudentDao;
+import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
 import jakarta.persistence.EntityManager;
@@ -22,23 +15,19 @@ import lombok.extern.slf4j.Slf4j;
 
 @Repository
 @Slf4j
-public class JPAStudentDao implements StudentDao {// TODO solve the methods
+public class JPAStudentDao implements StudentDao {
 
     private static final String QUERY_ALL = "SELECT s FROM Student s";
     private static final String QUERY_BY_NAME = "SELECT s FROM Student s WHERE firstName= :firstName AND lastName = :lastName";
     private static final String QUERY_BY_COURSE_ID = "SELECT s FROM Student s JOIN "
             + "students_courses sc ON s.student_id = sc.student_id WHERE sc.course_id = ?";
     private static final String QUERY_BY_GROUP_ID = "SELECT s FROM Student s WHERE groupId = :groupId";
-    private static final String INSERT_STUDENTS_COURSES = "INSERT INTO students_courses (student_id, course_id) VALUES (?, ?)";
-    private static final String REMOVE_STUDENT_FROM_COURSE = "DELETE FROM students_courses WHERE student_id = ? AND course_id = ?";
-
+    
     @PersistenceContext
     private EntityManager em;
-    private GroupDao groupDao;
 
-    public JPAStudentDao(EntityManager entityManager, GroupDao groupDao) {
+    public JPAStudentDao(EntityManager entityManager) {
         this.em = entityManager;
-        this.groupDao = groupDao;
     }
 
     public JPAStudentDao() {
@@ -86,12 +75,20 @@ public class JPAStudentDao implements StudentDao {// TODO solve the methods
 
     @Override
     public int addStudentCourses(int studentId, int courseId) {
-        return jdbcTemplate.update(INSERT_STUDENTS_COURSES, studentId, courseId);
+        Student student = em.find(Student.class, studentId);
+        Course course = em.find(Course.class, courseId);
+        student.getCourses().add(course);
+        em.merge(student);
+        em.flush();
+        return 1;
     }
 
     @Override
     public void removeStudentFromCourse(int studentId, int courseId) {
-        jdbcTemplate.update(REMOVE_STUDENT_FROM_COURSE, studentId, courseId);
+        Student student = em.find(Student.class, studentId);
+        student.getCourses().removeIf(c -> c.getId() == courseId);
+        em.merge(student);
+        em.flush();
     }
 
     @Override
