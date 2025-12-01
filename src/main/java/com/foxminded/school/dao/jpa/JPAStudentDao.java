@@ -20,7 +20,7 @@ public class JPAStudentDao implements StudentDao {
     private static final String QUERY_ALL = "SELECT s FROM Student s";
     private static final String QUERY_BY_NAME = "SELECT s FROM Student s WHERE firstName= :firstName AND lastName = :lastName";
     private static final String QUERY_BY_COURSE_ID = "SELECT s FROM Student s JOIN "
-            + "students_courses sc ON s.student_id = sc.student_id WHERE sc.course_id = ?";
+            + " ON s.courses c  WHERE c.id = :courseId";
     private static final String QUERY_BY_GROUP_ID = "SELECT s FROM Student s WHERE groupId = :groupId";
     
     @PersistenceContext
@@ -50,7 +50,7 @@ public class JPAStudentDao implements StudentDao {
 
     @Override
     public List<Student> getByCourseId(int courseId) {
-        return em.createQuery(QUERY_BY_COURSE_ID, Student.class).setParameter("course_id", courseId).getResultList();
+        return em.createQuery(QUERY_BY_COURSE_ID, Student.class).setParameter("courseId", courseId).getResultList();
     }
 
     @Override
