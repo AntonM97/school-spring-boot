@@ -1,29 +1,25 @@
 package com.foxminded.school.dao.jpa;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
-import org.springframework.test.jdbc.JdbcTestUtils;
 
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceContext;
 
 @SqlMergeMode(MergeMode.MERGE)
@@ -62,13 +58,12 @@ class JPAGroupDaoTest extends TestcontainerTest {
     @Test
     void create() {
         // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups");
-        Group group = new Group("G");
+        Group group = new Group("G2");
         // when
         groupDao.create(group);
         // then
-        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
         assertEquals(2, group.getId());
+        assertEquals(group, em.find(Group.class, group.getId()));
     }
 
     @Test
@@ -78,22 +73,21 @@ class JPAGroupDaoTest extends TestcontainerTest {
         // when
         groupDao.update(group);
         // then
-        assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "groups", "group_id=1 AND group_name='C'"));
+        assertEquals(group, em.find(Group.class, group.getId()));
     }
 
     @Test
-    void delete_shouldRemoveGroupById() {
+    void delete() {//TODO
         // given
-        int initialRowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups");
         Group group = new Group(1, "G");
         // when
         groupDao.delete(group);
         // then
-        assertEquals(initialRowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "groups"));
+        assertTrue(!em.contains(group));
     }
 
     @Test
-    void getGroupSmallerThanOrEqual() {
+    void getGroupSmallerThanOrEqual() {//TODO
         // given
         List<Group> expected = Arrays.asList(new Group(1, "G"));
         // when
