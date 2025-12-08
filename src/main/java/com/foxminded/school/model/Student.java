@@ -28,6 +28,7 @@ public class Student {
     @Column(name = "last_name")
     private String lastName;
     @ManyToOne
+    @JoinColumn(name = "group_id", nullable = true)
     private Group group;
     @ManyToMany
     @JoinTable(name = "students_courses", 

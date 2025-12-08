@@ -17,8 +17,7 @@ public class JPAGroupDao implements GroupDao {
 
     private static final String QUERY_ALL = "SELECT g FROM Group g";
     private static final String QUERY_BY_NAME = "SELECT g FROM Group g WHERE name = :name";
-    private static final String GET_GROUP_SMALLER_THAN = "SELECT g.id, g.name, COUNT(s.id)"
-            + " FROM Group g LEFT JOIN g.students s GROUP BY g.id, g.name HAVING COUNT(s.studentId) <= :count";
+    private static final String GET_GROUP_SMALLER_THAN = "SELECT g FROM Group g JOIN g.students s GROUP BY g HAVING COUNT(s.id) <= :count";
 
     @PersistenceContext
     private EntityManager em;

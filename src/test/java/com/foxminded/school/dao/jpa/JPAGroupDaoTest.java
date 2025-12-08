@@ -1,7 +1,7 @@
 package com.foxminded.school.dao.jpa;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -25,16 +25,15 @@ import jakarta.persistence.PersistenceContext;
 @SqlMergeMode(MergeMode.MERGE)
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
         "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {
-        JPAGroupDao.class}))
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JPAGroupDao.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class JPAGroupDaoTest extends TestcontainerTest {
-    
+
     @PersistenceContext
     private EntityManager em;
     @Autowired
-    private GroupDao groupDao;    
-    
+    private GroupDao groupDao;
+
     @Test
     void getById() {
         // given
@@ -77,17 +76,19 @@ class JPAGroupDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void delete() {//TODO
+    void delete() {
         // given
-        Group group = new Group(1, "G");
+        Group group = new Group(0, "G");
+        em.persist(group);
+        em.flush();
         // when
         groupDao.delete(group);
         // then
-        assertTrue(!em.contains(group));
+        assertNull(em.find(Group.class, group.getId()));
     }
 
     @Test
-    void getGroupSmallerThanOrEqual() {//TODO
+    void getGroupSmallerThanOrEqual() {
         // given
         List<Group> expected = Arrays.asList(new Group(1, "G"));
         // when
