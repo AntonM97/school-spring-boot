@@ -31,9 +31,7 @@ public class Student {
     @JoinColumn(name = "group_id", nullable = true)
     private Group group;
     @ManyToMany
-    @JoinTable(name = "students_courses", 
-        joinColumns = @JoinColumn(name = "student_id", referencedColumnName = "student_id"), 
-        inverseJoinColumns = @JoinColumn(name = "course_id", referencedColumnName = "course_id"))
+    @JoinTable(name = "students_courses", joinColumns = @JoinColumn(name = "student_id", referencedColumnName = "student_id"), inverseJoinColumns = @JoinColumn(name = "course_id", referencedColumnName = "course_id"))
     private List<Course> courses = new ArrayList<>();
 
     public Student() {
