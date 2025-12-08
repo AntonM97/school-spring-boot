@@ -19,7 +19,7 @@ public class Course {
     private int id;
     @Column(name = "course_name")
     private String name;
-    @Column(name = "course_description")
+    @Column(name = "course_description", nullable = true)
     private String description;
 
     public Course() {

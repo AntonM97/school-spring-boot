@@ -15,11 +15,11 @@ import lombok.extern.slf4j.Slf4j;
 
 @Repository
 @Slf4j
-public class JPACourseDao implements CourseDao {// TODO what to do with methods?
+public class JPACourseDao implements CourseDao {
 
     private static final String QUERY_BY_NAME = "SELECT c FROM Course c WHERE c.name = :name";
     private static final String QUERY_ALL = "SELECT c FROM Course c";
-    private static final String QUERY_COURSES_OF_STUDENT = "SELECT c FROM Course c JOIN c.students s WHERE s.studentId = :studentId";//TODO rewrite request
+    private static final String QUERY_COURSES_OF_STUDENT = "SELECT c FROM Student s JOIN s.courses c WHERE s.id = :id";
 
     @PersistenceContext
     private EntityManager em;
@@ -40,7 +40,7 @@ public class JPACourseDao implements CourseDao {// TODO what to do with methods?
     }
 
     @Override
-    public void update(Course course) {//TODO check control of lifecycle
+    public void update(Course course) {
         em.merge(course);
     }
 
@@ -51,7 +51,7 @@ public class JPACourseDao implements CourseDao {// TODO what to do with methods?
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        return em.createQuery(QUERY_COURSES_OF_STUDENT, Course.class).setParameter("studentId", studentId).getResultList();
+        return em.createQuery(QUERY_COURSES_OF_STUDENT, Course.class).setParameter("id", studentId).getResultList();
     }
 
     @Override
@@ -63,7 +63,7 @@ public class JPACourseDao implements CourseDao {// TODO what to do with methods?
     public Course getByName(String name) {
         try {
             return em.createQuery(QUERY_BY_NAME, Course.class).setParameter("name", name).getSingleResult();
-        }catch(NoResultException e) {
+        } catch (NoResultException e) {
             return null;
         }
     }

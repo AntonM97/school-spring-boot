@@ -21,14 +21,13 @@ import com.foxminded.school.model.Course;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
-
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
-"/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+        "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {
-        JPACourseDao.class}))
+        JPACourseDao.class }))
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 class JPACourseDaoTest extends TestcontainerTest {
-    
+
     @Autowired
     private CourseDao courseDao;
     @PersistenceContext
@@ -68,25 +67,25 @@ class JPACourseDaoTest extends TestcontainerTest {
         // when
         courseDao.create(course);
         // then
-        assertEquals(3, course.getId());//TODO fix the test
+        assertEquals(3, course.getId());
     }
 
     @Test
     void create_shouldAddCoursesEvenWithoutDescription() {
-        //given
+        // given
         Course course = new Course();
         course.setName("C3");
-        //when
+        // when
         courseDao.create(course);
-        //then
+        // then
         assertNotNull(course.getId());
         Course persisted = em.find(Course.class, course.getId());
         assertEquals(course, persisted);
     }
-    
+
     @Test
     void update() {
-     // given
+        // given
         Course course = new Course(0, "C");
         em.persist(course);
         em.flush();
