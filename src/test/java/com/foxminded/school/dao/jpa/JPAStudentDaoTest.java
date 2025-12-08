@@ -1,6 +1,9 @@
 package com.foxminded.school.dao.jpa;
 
+import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -8,39 +11,38 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.jdbc.SqlMergeMode;
-import org.springframework.test.context.jdbc.SqlMergeMode.MergeMode;
-import org.springframework.test.jdbc.JdbcTestUtils;
 
 import com.foxminded.school.dao.StudentDao;
-import com.foxminded.school.dao.jpa.JPAGroupDao;
-import com.foxminded.school.dao.jpa.JPAStudentDao;
+import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
 
-@SqlMergeMode(MergeMode.MERGE)
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
+//@SqlMergeMode(MergeMode.MERGE)
 @Sql(scripts = { "/drop_schema.sql", "/schema.sql",
         "/data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {
-        JPAStudentDao.class, JPAGroupDao.class }))
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { JPAStudentDao.class,
+        JPAGroupDao.class }))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class JPAStudentDaoTest extends TestcontainerTest {
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;//TODO change the source
+    @PersistenceContext
+    private EntityManager em;
     @Autowired
     private StudentDao studentDao;
 
     @Test
     void getAll_shouldReturnListOfStudents() {
         // given
-        List<Student> expected = Arrays.asList(new Student(1, "A", "A", new Group(1, "G")), new Student(2, "S", "S"));
+        Student s1 = new Student(1, "A", "A", new Group(1, "G"));
+        s1.getCourses().add(em.find(Course.class, 1));
+        List<Student> expected = Arrays.asList(s1, new Student(2, "S", "S"));
         // when
         List<Student> actual = studentDao.getAll();
         // then
@@ -70,26 +72,23 @@ class JPAStudentDaoTest extends TestcontainerTest {
     @Test
     void create_shouldCreateStudentAndGenerateId() {
         // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students");
-        Student student = new Student(3, "C", "C", new Group(1, "G"));
+        Student student = new Student("C", "C");
+        student.setGroup(new Group(1, "G"));
         // when
         studentDao.create(student);
         // then
-        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
         assertEquals(3, student.getId());
+        assertEquals(student, em.find(Student.class, student.getId()));
     }
 
     @Test
     void create_shouldAddNewStudentEvenIfGroupIsNull() {
         // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students");
-        Student student = new Student();
-        student.setFirstName("A");
-        student.setLastName("A");
+        Student student = new Student("TestFirstName", "TestLastName");
         // when
         studentDao.create(student);
         // then
-        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+        assertNotNull(em.find(Student.class, student.getId()));
     }
 
     @Test
@@ -99,69 +98,68 @@ class JPAStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.update(student);
         // then
-        assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "students",
-                "first_name='B' AND last_name='B' AND group_id=1"));
+        assertEquals(em.find(Student.class, student.getId()), student);
     }
 
     @Test
     void update_shouldChangeDataOfStudentEvenIfGroupIsNull() {
         // given
-        Student student = new Student(1, "B", "B");
+        Student student = new Student("TestName", "TestSurname");
+        em.persist(student);
+        em.flush();
+        Student updatedStudent = new Student(student.getId(), "UpdatedName", "UpdatedSurname");
         // when
-        studentDao.update(student);
+        studentDao.update(updatedStudent);
         // then
-        assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "students",
-                "first_name='B' AND last_name='B' AND group_id IS NULL"));
+        assertEquals(em.find(Student.class, student.getId()), updatedStudent);
     }
 
     @Test
-    void delete_shouldRemoveStudentById() {
+    void delete() {
         // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students");
-        Student student = new Student(1, "A", "A", new Group(1, "testGroup"));
+        Student persistedStudent = em.find(Student.class, 1);
         // when
-        studentDao.delete(student);
+        studentDao.delete(persistedStudent);
         // then
-        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+        assertNull(em.find(Student.class, persistedStudent.getId()));
     }
 
     @Test
     void deleteById() {
-        // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students");
         // when
         studentDao.deleteById(1);
         // then
-        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students"));
+        assertNull(em.find(Student.class, 1));
     }
 
     @Test
     void addStudentCourses() {
-        // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses");
+        int studentId = 2;
+        int courseId = 1;
         // when
-        studentDao.addStudentCourses(2, 1);
+        studentDao.addStudentCourses(studentId, courseId);
         // then
-        assertEquals(rowCount + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
+        assertEquals(em.find(Student.class, 2).getCourses().get(0), new Course(1, "C"));
     }
 
     @Test
     void removeStudentFromCourse() {
         // given
-        int rowCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses");
+        int studentId = 1;
+        int courseId = 1;
         // when
-        studentDao.removeStudentFromCourse(1, 1);
+        studentDao.removeStudentFromCourse(studentId, courseId);
         // then
-        assertEquals(rowCount - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "students_courses"));
+        assertTrue(em.find(Student.class, studentId).getCourses().isEmpty());
     }
-    
+
     @Test
     void getByGroupId() {
-        //given
+        // given
         List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
-        //when
+        // when
         List<Student> actual = studentDao.getByGroupId(1);
-        //then
+        // then
         assertEquals(expected, actual);
-    }    
+    }
 }
