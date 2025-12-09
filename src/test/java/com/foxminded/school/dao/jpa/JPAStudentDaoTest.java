@@ -38,7 +38,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     private StudentDao studentDao;
 
     @Test
-    void getAll_shouldReturnListOfStudents() {
+    void getAll_shouldReturnListOfAllStudents() {
         // given
         Student s1 = new Student(1, "A", "A", new Group(1, "G"));
         s1.getCourses().add(em.find(Course.class, 1));
@@ -126,6 +126,8 @@ class JPAStudentDaoTest extends TestcontainerTest {
 
     @Test
     void deleteById_shouldRemoveStudentFromDB_whenParameterPassed() {
+        //given
+        assertNotNull(em.find(Student.class, 1));
         // when
         studentDao.deleteById(1);
         // then
