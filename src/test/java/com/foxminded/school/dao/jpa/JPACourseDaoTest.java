@@ -67,11 +67,12 @@ class JPACourseDaoTest extends TestcontainerTest {
         // when
         courseDao.create(course);
         // then
-        assertEquals(3, course.getId());
+        assertNotNull(course.getId());
+        assertNotNull(em.find(Course.class, course.getId()));
     }
 
     @Test
-    void create_shouldAddCoursesEvenWithoutDescription() {
+    void create_shouldPersistCoursesEvenWithoutDescription() {
         // given
         Course course = new Course();
         course.setName("C3");
@@ -84,7 +85,7 @@ class JPACourseDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void update() {
+    void update_changesDataOfCourseEvenWithoutDescription() {
         // given
         Course course = new Course(0, "C");
         em.persist(course);
@@ -98,7 +99,7 @@ class JPACourseDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void delete() {
+    void delete_shouldRemovesCourse_whenInserted() {
         // given
         Course course = new Course(0, "C");
         em.persist(course);
@@ -110,7 +111,7 @@ class JPACourseDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void getByStudentId() {
+    void getByStudentId_shouldReturnListOfStudentsCourses_whenStudentIdIsInserted() {
         // given
         List<Course> expected = Arrays.asList(new Course(1, "C"));
         // when

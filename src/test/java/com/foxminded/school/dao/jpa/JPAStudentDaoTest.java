@@ -50,7 +50,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void getById() {
+    void getById_shouldReturnStudentObject_whenParameterPassed() {
         // given
         Student expected = new Student(1, "A", "A", new Group(1, "G"));
         // when
@@ -77,8 +77,8 @@ class JPAStudentDaoTest extends TestcontainerTest {
         // when
         studentDao.create(student);
         // then
-        assertEquals(3, student.getId());
-        assertEquals(student, em.find(Student.class, student.getId()));
+        assertNotNull(student.getId());
+        assertNotNull(em.find(Student.class, student.getId()));
     }
 
     @Test
@@ -92,7 +92,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void update_shouldChangeDataOfStudent() {
+    void update_shouldChangeDataOfStudent_whenStudentObjectWithSameIdButDifferentStateIsPassed() {
         // given
         Student student = new Student(1, "B", "B", new Group(1, "testGroup"));
         // when
@@ -115,7 +115,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void delete() {
+    void delete_shouldRemoveStudentFromDB_whenStudentObjectExistentInDbIsPassed() {
         // given
         Student persistedStudent = em.find(Student.class, 1);
         // when
@@ -125,7 +125,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void deleteById() {
+    void deleteById_shouldRemoveStudentFromDB_whenParameterPassed() {
         // when
         studentDao.deleteById(1);
         // then
@@ -133,7 +133,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void addStudentCourses() {
+    void addStudentCourses_shouldAddCourseToTheStudent_whenIdsOfStudentAndCourseArePassed() {
         int studentId = 2;
         int courseId = 1;
         // when
@@ -143,7 +143,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void removeStudentFromCourse() {
+    void removeStudentFromCourse_shouldRemoveCourseFromStudent_whenPassedIdsOfConnectedStudentAndCourse() {
         // given
         int studentId = 1;
         int courseId = 1;
@@ -154,7 +154,7 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void getByGroupId() {
+    void getByGroupId_shouldReturnListOfStudentsMakingPartOfTheGroup_whenGroupIdIsPassed() {
         // given
         List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
         // when

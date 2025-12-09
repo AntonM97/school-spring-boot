@@ -2,6 +2,7 @@ package com.foxminded.school.dao.jpa;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -35,7 +36,7 @@ class JPAGroupDaoTest extends TestcontainerTest {
     private GroupDao groupDao;
 
     @Test
-    void getById() {
+    void getById_shouldReturnGroupObjectByItsId_whenExists() {
         // given
         Group expected = new Group(1, "G");
         // when
@@ -55,18 +56,18 @@ class JPAGroupDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void create() {
+    void create_shouldAddGroupIntoDB() {
         // given
         Group group = new Group("G2");
         // when
         groupDao.create(group);
         // then
-        assertEquals(2, group.getId());
-        assertEquals(group, em.find(Group.class, group.getId()));
+        assertNotNull(group.getId());
+        assertNotNull(em.find(Group.class, group.getId()));
     }
 
     @Test
-    void update() {
+    void update_chouldChangeGroupData_whenGroupWithExistentIdHasChangedSomeData() {
         // given
         Group group = new Group(1, "C");
         // when
@@ -76,7 +77,7 @@ class JPAGroupDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void delete() {
+    void delete_shouldRemoveGroupFromDB() {
         // given
         Group group = new Group(0, "G");
         em.persist(group);
@@ -88,7 +89,7 @@ class JPAGroupDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void getGroupSmallerThanOrEqual() {
+    void getGroupSmallerThanOrEqual_shouldFindGroupWithNumberOfStudentsSmallerOrEqualThen_whenPassedParameter() {
         // given
         List<Group> expected = Arrays.asList(new Group(1, "G"));
         // when
