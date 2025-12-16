@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
+@Transactional
 public class StudentService {
 
     @Value("${generate-dummy-data.max-courses-per-student}")
@@ -77,20 +78,17 @@ public class StudentService {
         return studentDao.getById(id);
     }
     
-    @Transactional
     public void addCourseToStudent(int studentId, int courseId) {
         Student student = studentDao.getById(studentId);
         Course course = courseDao.getById(courseId);
         student.getCourses().add(course);
     }
     
-    @Transactional
     public void removeCourseFromStudent(int studentId, int courseId) {
         Student student = studentDao.getById(studentId);
         Course course = courseDao.getById(courseId);
         student.getCourses().remove(course);
     }
-
 
     private void checkUniqueness(Student student) {
         Student existentStudent = studentDao.getByName(student.getFirstName(), student.getLastName());

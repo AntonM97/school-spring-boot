@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.foxminded.school.ResourceFileReader;
+import com.foxminded.school.exceptions.NotUniqueEntityException;
 import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Group;
 import com.foxminded.school.model.Student;
@@ -46,7 +47,13 @@ public class GeneratorService {
         log.debug("Started data generation.");
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), studentsQuantity);
-        students.stream().forEach(studentService::create);
+        students.stream().forEach(s -> {
+            try{
+                studentService.create(s);
+            } catch(NotUniqueEntityException e) {
+                return;
+            }
+        });
         log.debug("Finished students generation.");
         List<Group> groups = randomGenerator.generateGroups(groupsQuantity);
         groups.stream().forEach(groupService::create);
@@ -56,7 +63,13 @@ public class GeneratorService {
         log.debug("Finished distribution of students into groups.");
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.stream().forEach(courseService::create);
+        courses.stream().forEach(c ->{
+            try {
+                courseService.create(c);
+            }catch(NotUniqueEntityException e) {
+                return;
+            }
+        });
         log.debug("Finished courses generation");
         randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent);
         students.forEach(s -> studentService.update(s));

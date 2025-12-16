@@ -3,6 +3,7 @@ package com.foxminded.school.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.exceptions.NotUniqueEntityException;
@@ -12,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
+@Transactional
 public class GroupService {
 
     private GroupDao groupDao;

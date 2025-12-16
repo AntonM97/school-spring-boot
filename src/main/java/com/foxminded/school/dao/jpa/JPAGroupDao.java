@@ -8,6 +8,7 @@ import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -58,6 +59,11 @@ public class JPAGroupDao implements GroupDao {
 
     @Override
     public Group getByName(String name) {
-        return em.createQuery(QUERY_BY_NAME, Group.class).setParameter("name", name).getSingleResult();
+        try {
+            return em.createQuery(QUERY_BY_NAME, Group.class).setParameter("name", name).getSingleResult();
+        }catch(NoResultException e) {
+            return null;
+        }
+        
     }
 }

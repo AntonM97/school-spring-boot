@@ -10,6 +10,7 @@ import com.foxminded.school.model.Course;
 import com.foxminded.school.model.Student;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -79,7 +80,7 @@ public class JPAStudentDao implements StudentDao {
         try {
             return em.createQuery(QUERY_BY_NAME, Student.class).setParameter("firstName", name)
                     .setParameter("lastName", lastName).getSingleResult();
-        } catch (EmptyResultDataAccessException e) {
+        } catch (NoResultException e) {
             log.debug(String.format("Student with name %s %s wasn't found.", name, lastName));
             return null;
         }
