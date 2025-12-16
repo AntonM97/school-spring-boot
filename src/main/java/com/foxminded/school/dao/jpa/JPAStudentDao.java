@@ -75,24 +75,6 @@ public class JPAStudentDao implements StudentDao {
     }
 
     @Override
-    public int addStudentCourses(int studentId, int courseId) {
-        Student student = em.find(Student.class, studentId);
-        Course course = em.find(Course.class, courseId);
-        student.getCourses().add(course);
-        em.merge(student);
-        em.flush();
-        return 1;
-    }
-
-    @Override
-    public void removeStudentFromCourse(int studentId, int courseId) {
-        Student student = em.find(Student.class, studentId);
-        student.getCourses().removeIf(c -> c.getId() == courseId);
-        em.merge(student);
-        em.flush();
-    }
-
-    @Override
     public Student getByName(String name, String lastName) {
         try {
             return em.createQuery(QUERY_BY_NAME, Student.class).setParameter("firstName", name)

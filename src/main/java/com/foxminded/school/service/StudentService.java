@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.dao.StudentDao;
@@ -43,7 +44,7 @@ public class StudentService {
         checkGroupNotFull(student);
         studentDao.create(student);
         for (Course course : student.getCourses()) {
-            studentDao.addStudentCourses(student.getId(), course.getId());
+            addCourseToStudent(student.getId(), course.getId());
         }
     }
 
@@ -56,9 +57,9 @@ public class StudentService {
         log.debug(String.format("Attempt to update courses related to student %s", student.toString()));
         List<Course> savedCourses = courseDao.getByStudentId(student.getId());
         student.getCourses().stream().filter(c -> !savedCourses.contains(c))
-                .forEach(c -> studentDao.addStudentCourses(student.getId(), c.getId()));
+                .forEach(c -> addCourseToStudent(student.getId(), c.getId()));
         savedCourses.stream().filter(c -> !student.getCourses().contains(c))
-                .forEach(c -> studentDao.removeStudentFromCourse(student.getId(), c.getId()));
+                .forEach(c -> removeCourseFromStudent(student.getId(), c.getId()));
     }
 
     public void deleteStudentById(int id) {
@@ -75,6 +76,21 @@ public class StudentService {
         log.debug(String.format("Attempt to get student by id=%d", id));
         return studentDao.getById(id);
     }
+    
+    @Transactional
+    public void addCourseToStudent(int studentId, int courseId) {
+        Student student = studentDao.getById(studentId);
+        Course course = courseDao.getById(courseId);
+        student.getCourses().add(course);
+    }
+    
+    @Transactional
+    public void removeCourseFromStudent(int studentId, int courseId) {
+        Student student = studentDao.getById(studentId);
+        Course course = courseDao.getById(courseId);
+        student.getCourses().remove(course);
+    }
+
 
     private void checkUniqueness(Student student) {
         Student existentStudent = studentDao.getByName(student.getFirstName(), student.getLastName());

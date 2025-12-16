@@ -135,27 +135,6 @@ class JPAStudentDaoTest extends TestcontainerTest {
     }
 
     @Test
-    void addStudentCourses_shouldAddCourseToTheStudent_whenIdsOfStudentAndCourseArePassed() {
-        int studentId = 2;
-        int courseId = 1;
-        // when
-        studentDao.addStudentCourses(studentId, courseId);
-        // then
-        assertEquals(em.find(Student.class, 2).getCourses().get(0), new Course(1, "C"));
-    }
-
-    @Test
-    void removeStudentFromCourse_shouldRemoveCourseFromStudent_whenPassedIdsOfConnectedStudentAndCourse() {
-        // given
-        int studentId = 1;
-        int courseId = 1;
-        // when
-        studentDao.removeStudentFromCourse(studentId, courseId);
-        // then
-        assertTrue(em.find(Student.class, studentId).getCourses().isEmpty());
-    }
-
-    @Test
     void getByGroupId_shouldReturnListOfStudentsMakingPartOfTheGroup_whenGroupIdIsPassed() {
         // given
         List<Student> expected = Arrays.asList(new Student(1, "A", "A"));
