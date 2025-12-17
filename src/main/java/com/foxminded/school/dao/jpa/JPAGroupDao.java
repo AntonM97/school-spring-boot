@@ -8,6 +8,7 @@ import com.foxminded.school.dao.GroupDao;
 import com.foxminded.school.model.Group;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
@@ -15,10 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 @Repository
 @Slf4j
 public class JPAGroupDao implements GroupDao {
-
-    private static final String QUERY_ALL = "SELECT g FROM Group g";
-    private static final String QUERY_BY_NAME = "SELECT g FROM Group g WHERE name = :name";
-    private static final String GET_GROUP_SMALLER_THAN = "SELECT g FROM Group g JOIN g.students s GROUP BY g HAVING COUNT(s.id) <= :count";
 
     @PersistenceContext
     private EntityManager em;
@@ -28,7 +25,7 @@ public class JPAGroupDao implements GroupDao {
 
     @Override
     public List<Group> getAll() {
-        return em.createQuery(QUERY_ALL, Group.class).getResultList();
+        return em.createNamedQuery("Group.queryAll", Group.class).getResultList();
     }
 
     @Override
@@ -53,17 +50,17 @@ public class JPAGroupDao implements GroupDao {
 
     @Override
     public List<Group> getGroupSmallerThanOrEqual(int studentsQuantity) {
-        return em.createQuery(GET_GROUP_SMALLER_THAN, Group.class).setParameter("count", studentsQuantity)
+        return em.createNamedQuery("Group.getGroupSmallerThan", Group.class).setParameter("count", studentsQuantity)
                 .getResultList();
     }
 
     @Override
     public Group getByName(String name) {
         try {
-            return em.createQuery(QUERY_BY_NAME, Group.class).setParameter("name", name).getSingleResult();
-        }catch(NoResultException e) {
+            return em.createNamedQuery("Group.queryByName", Group.class).setParameter("name", name).getSingleResult();
+        } catch (NoResultException e) {
             return null;
         }
-        
+
     }
 }

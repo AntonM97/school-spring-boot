@@ -8,6 +8,7 @@ import com.foxminded.school.dao.CourseDao;
 import com.foxminded.school.model.Course;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
@@ -16,10 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 @Repository
 @Slf4j
 public class JPACourseDao implements CourseDao {
-
-    private static final String QUERY_BY_NAME = "SELECT c FROM Course c WHERE c.name = :name";
-    private static final String QUERY_ALL = "SELECT c FROM Course c";
-    private static final String QUERY_COURSES_OF_STUDENT = "SELECT c FROM Student s JOIN s.courses c WHERE s.id = :id";
 
     @PersistenceContext
     private EntityManager em;
@@ -30,7 +27,7 @@ public class JPACourseDao implements CourseDao {
 
     @Override
     public List<Course> getAll() {
-        TypedQuery<Course> query = em.createQuery(QUERY_ALL, Course.class);
+        TypedQuery<Course> query = em.createNamedQuery("Course.queryAll", Course.class);
         return query.getResultList();
     }
 
@@ -51,7 +48,7 @@ public class JPACourseDao implements CourseDao {
 
     @Override
     public List<Course> getByStudentId(int studentId) {
-        return em.createQuery(QUERY_COURSES_OF_STUDENT, Course.class).setParameter("id", studentId).getResultList();
+        return em.createNamedQuery("Course.queryCoursesOfStudent", Course.class).setParameter("id", studentId).getResultList();
     }
 
     @Override
@@ -62,10 +59,9 @@ public class JPACourseDao implements CourseDao {
     @Override
     public Course getByName(String name) {
         try {
-            return em.createQuery(QUERY_BY_NAME, Course.class).setParameter("name", name).getSingleResult();
+            return em.createNamedQuery("Course.queryByName", Course.class).setParameter("name", name).getSingleResult();
         } catch (NoResultException e) {
             return null;
         }
     }
-
 }

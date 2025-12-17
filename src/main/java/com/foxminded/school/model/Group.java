@@ -9,11 +9,15 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "groups")
+@NamedQuery(name = "Group.queryAll", query = "SELECT g FROM Group g")
+@NamedQuery(name = "Group.queryByName", query = "SELECT g FROM Group g WHERE name = :name")
+@NamedQuery(name = "Group.getGroupSmallerThan", query = "SELECT g FROM Group g JOIN g.students s GROUP BY g HAVING COUNT(s.id) <= :count")
 public class Group {
 
     @Id

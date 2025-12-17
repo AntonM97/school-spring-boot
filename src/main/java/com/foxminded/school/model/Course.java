@@ -7,10 +7,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "courses")
+@NamedQuery(name = "Course.queryByName", query = "SELECT c FROM Course c WHERE c.name = :name")
+@NamedQuery(name = "Course.queryAll", query = "SELECT c FROM Course c")
+@NamedQuery(name = "Course.queryCoursesOfStudent", query = "SELECT c FROM Student s JOIN s.courses c WHERE s.id = :id")
 public class Course {
 
     @Id
@@ -19,7 +23,7 @@ public class Course {
     private int id;
     @Column(name = "course_name")
     private String name;
-    @Column(name = "course_description", nullable = true)
+    @Column(name = "course_description", nullable = true, columnDefinition = "TEXT")
     private String description;
 
     public Course() {

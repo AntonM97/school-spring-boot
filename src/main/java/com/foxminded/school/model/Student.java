@@ -13,10 +13,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "students")
+@NamedQuery(name = "Student.queryAll", query = "SELECT s FROM Student s")
+@NamedQuery(name = "Student.queryByName", query = "SELECT s FROM Student s WHERE firstName= :firstName AND lastName = :lastName")
+@NamedQuery(name = "Student.queryByCourseId", query = "SELECT s FROM Student s JOIN s.courses c  WHERE c.id = :courseId")
+@NamedQuery(name = "Student.queryByGroupId", query = "SELECT s FROM Student s WHERE s.group.id = :groupId")
 public class Student {
 
     @Id
