@@ -21,7 +21,7 @@ public class RandomGenerator {
     private static Random random = new Random();
 
     public List<Group> generateGroups(int quantity) {
-        return Stream.generate(() -> new Group(generateGroupName())).limit(quantity).toList();
+        return Stream.generate(() -> new Group(generateGroupName())).distinct().limit(quantity).toList();
     }
 
     private String generateGroupName() {
@@ -35,7 +35,7 @@ public class RandomGenerator {
             student.setFirstName(firstNames.get(random.nextInt(firstNames.size())));
             student.setLastName(lastNames.get(random.nextInt(lastNames.size())));
             return student;
-        }).limit(quantity).toList();
+        }).distinct().limit(quantity).toList();
     }
 
     public List<Course> generateCourses(List<String> courseName) {

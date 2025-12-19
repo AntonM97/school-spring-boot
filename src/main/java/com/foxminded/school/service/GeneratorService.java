@@ -47,13 +47,14 @@ public class GeneratorService {
         log.debug("Started data generation.");
         List<Student> students = randomGenerator.generateStudents(reader.readToList("first_names.txt"),
                 reader.readToList("second_names.txt"), studentsQuantity);
-        students.stream().forEach(s -> {
-            try{
+        for (Student s : students) {
+            try {
                 studentService.create(s);
-            } catch(NotUniqueEntityException e) {
-                return;
+            } catch (NotUniqueEntityException e) {
+                log.debug("Student with name " + s.getFirstName() + " " + s.getLastName() + " already exists.");
+                continue;
             }
-        });
+        }
         log.debug("Finished students generation.");
         List<Group> groups = randomGenerator.generateGroups(groupsQuantity);
         groups.stream().forEach(groupService::create);
@@ -63,13 +64,14 @@ public class GeneratorService {
         log.debug("Finished distribution of students into groups.");
 
         List<Course> courses = randomGenerator.generateCourses(reader.readToList("courses.txt"));
-        courses.stream().forEach(c ->{
+        for (Course c : courses) {
             try {
                 courseService.create(c);
-            }catch(NotUniqueEntityException e) {
-                return;
+            } catch (NotUniqueEntityException e) {
+                log.debug("Course with name " + c.getName() + " already exists.");
+                continue;
             }
-        });
+        }
         log.debug("Finished courses generation");
         randomGenerator.addCoursesToStudents(students, courses, maxCoursesPerStudent);
         students.forEach(s -> studentService.update(s));
