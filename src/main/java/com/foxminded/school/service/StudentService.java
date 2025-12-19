@@ -65,7 +65,9 @@ public class StudentService {
 
     public void deleteStudentById(int id) {
         log.debug(String.format("Attempt to delete student by id=%d", id));
-        studentDao.deleteById(id);
+        Student student = studentDao.getById(id);
+        student.getCourses().clear();
+        studentDao.delete(student);
     }
 
     public List<Student> getStudentsByCourse(Course course) {
